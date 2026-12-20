@@ -29,9 +29,10 @@ const GENRE_ICONS  = { poetry: 'fas fa-feather-alt', fiction: 'fas fa-book', non
 const LR_STORAGE_BUCKET = 'blog-images';
 
 function parseLRWorkMeta(work) {
-    if (!work) return { coverImage: null, authorImage: null, authorDisplay: 'abbreviation', isAnonymous: false, displayName: 'Anonymous', realName: '', cleanInfo: '' };
+    if (!work) return { coverImage: null, coverDisplay: 'placeholder', authorImage: null, authorDisplay: 'abbreviation', isAnonymous: false, displayName: 'Anonymous', realName: '', cleanInfo: '' };
 
     let coverImage = work.image_url || work.cover_image || null;
+    let coverDisplay = work.cover_display || null;
     let authorImage = work.author_image || null;
     let authorDisplay = work.author_image_display || 'abbreviation';
     let authorInfo = work.author_info || '';
@@ -43,6 +44,12 @@ function parseLRWorkMeta(work) {
         if (coverMatch) {
             if (!coverImage) coverImage = coverMatch[1];
             authorInfo = authorInfo.replace(/\[COVER:[^\]]+\]\s*/g, '');
+        }
+
+        const coverDisplayMatch = authorInfo.match(/\[COVER_DISPLAY:([^\]]+)\]/);
+        if (coverDisplayMatch) {
+            coverDisplay = coverDisplayMatch[1];
+            authorInfo = authorInfo.replace(/\[COVER_DISPLAY:[^\]]+\]\s*/g, '');
         }
 
         const authorImgMatch = authorInfo.match(/\[AUTHOR_IMG:([^\]]+)\]/);
@@ -64,11 +71,16 @@ function parseLRWorkMeta(work) {
         }
     }
 
+    if (!coverDisplay) {
+        coverDisplay = coverImage ? 'image' : 'placeholder';
+    }
+
     const isAnonymous = (work.author_name || '').toLowerCase() === 'anonymous' || (work.author_info && work.author_info.includes('[ANON:'));
     const displayName = isAnonymous ? 'Anonymous' : (authorName || 'Anonymous');
 
     return {
         coverImage,
+        coverDisplay,
         authorImage,
         authorDisplay,
         isAnonymous,
@@ -316,10 +328,12 @@ function bindLREvents() {
     if (cancelBtn) cancelBtn.addEventListener('click', resetLRForm);
 
     // Cover Image preview & remove
-    const coverFileInput = document.getElementById('lr-cover-file');
-    const coverPreview   = document.getElementById('lr-cover-preview');
-    const coverRemoveBtn = document.getElementById('lr-remove-cover-btn');
-    const coverUrlInput  = document.getElementById('lr-current-cover-url');
+    const coverFileInput  = document.getElementById('lr-cover-file');
+    const coverPreview    = document.getElementById('lr-cover-preview');
+    const coverRemoveBtn  = document.getElementById('lr-remove-cover-btn');
+    const coverUrlInput   = document.getElementById('lr-current-cover-url');
+    const coverImageRadio = document.getElementById('lr-cover-display-image');
+    const coverPhRadio    = document.getElementById('lr-cover-display-placeholder');
 
     if (coverFileInput && coverPreview) {
         coverFileInput.addEventListener('change', (e) => {
@@ -328,6 +342,7 @@ function bindLREvents() {
                 coverPreview.src = URL.createObjectURL(file);
                 coverPreview.style.display = 'block';
                 if (coverRemoveBtn) coverRemoveBtn.style.display = 'inline-block';
+                if (coverImageRadio) coverImageRadio.checked = true;
             }
         });
     }
@@ -338,6 +353,7 @@ function bindLREvents() {
             if (coverUrlInput) coverUrlInput.value = '';
             if (coverPreview) { coverPreview.src = ''; coverPreview.style.display = 'none'; }
             coverRemoveBtn.style.display = 'none';
+            if (coverPhRadio) coverPhRadio.checked = true;
         });
     }
 
@@ -428,6 +444,7 @@ async function handleLRFormSubmit(e) {
             authorImgUrl = await uploadLRImage(authorFileInput.files[0], 'lr-authors');
         }
 
+        const coverDisplay  = document.querySelector('input[name="lr-cover-display"]:checked')?.value || (coverUrl ? 'image' : 'placeholder');
         const authorDisplay = document.querySelector('input[name="lr-author-display"]:checked')?.value || 'abbreviation';
 
         let metaTags = '';
@@ -436,6 +453,9 @@ async function handleLRFormSubmit(e) {
         }
         if (coverUrl) {
             metaTags += `[COVER:${coverUrl}] `;
+            metaTags += `[COVER_DISPLAY:${coverDisplay}] `;
+        } else {
+            metaTags += `[COVER_DISPLAY:placeholder] `;
         }
         if (authorImgUrl) {
             metaTags += `[AUTHOR_IMG:${authorImgUrl}] `;
@@ -522,10 +542,12 @@ async function startEditLR(workId) {
     setValue('lr-genre',       work.genre);
 
     // Cover image preview
-    const coverUrlInput  = document.getElementById('lr-current-cover-url');
-    const coverPreview   = document.getElementById('lr-cover-preview');
-    const coverRemoveBtn = document.getElementById('lr-remove-cover-btn');
-    const coverFileInput = document.getElementById('lr-cover-file');
+    const coverUrlInput   = document.getElementById('lr-current-cover-url');
+    const coverPreview    = document.getElementById('lr-cover-preview');
+    const coverRemoveBtn  = document.getElementById('lr-remove-cover-btn');
+    const coverFileInput  = document.getElementById('lr-cover-file');
+    const coverImageRadio = document.getElementById('lr-cover-display-image');
+    const coverPhRadio    = document.getElementById('lr-cover-display-placeholder');
     if (coverFileInput) coverFileInput.value = '';
     if (meta.coverImage) {
         if (coverUrlInput) coverUrlInput.value = meta.coverImage;
@@ -535,6 +557,11 @@ async function startEditLR(workId) {
         if (coverUrlInput) coverUrlInput.value = '';
         if (coverPreview) { coverPreview.src = ''; coverPreview.style.display = 'none'; }
         if (coverRemoveBtn) coverRemoveBtn.style.display = 'none';
+    }
+    if (meta.coverDisplay === 'image' && meta.coverImage && coverImageRadio) {
+        coverImageRadio.checked = true;
+    } else if (coverPhRadio) {
+        coverPhRadio.checked = true;
     }
 
     // Author photo preview
@@ -685,6 +712,8 @@ function resetLRForm() {
     if (coverFileInput) coverFileInput.value = '';
     if (coverPreview) { coverPreview.src = ''; coverPreview.style.display = 'none'; }
     if (coverRemoveBtn) coverRemoveBtn.style.display = 'none';
+    const coverPhRadio = document.getElementById('lr-cover-display-placeholder');
+    if (coverPhRadio) coverPhRadio.checked = true;
 
     const authorUrlInput  = document.getElementById('lr-current-author-url');
     const authorPreview   = document.getElementById('lr-author-preview');

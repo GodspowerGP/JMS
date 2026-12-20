@@ -41,10 +41,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     // 2. Set up Quill editors immediately
     initQuill();
     if (typeof initLRQuill === 'function') initLRQuill();
+    if (typeof initInterviewsQuill === 'function') initInterviewsQuill();
 
     // 3. Wire up UI event listeners immediately so all tabs and buttons are responsive
     bindEvents();
     if (typeof bindLREvents === 'function') bindLREvents();
+    if (typeof bindInterviewsEvents === 'function') bindInterviewsEvents();
 
     // 4. Display admin profile in header (and handle role tab visibility)
     await renderAdminProfile();
@@ -55,7 +57,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         loadRecentPosts(),
         loadInbox(),
         typeof loadLRStats === 'function' ? loadLRStats() : Promise.resolve(),
-        typeof loadLRWorks === 'function' ? loadLRWorks() : Promise.resolve()
+        typeof loadLRWorks === 'function' ? loadLRWorks() : Promise.resolve(),
+        typeof loadInterviewsStats === 'function' ? loadInterviewsStats() : Promise.resolve(),
+        typeof loadInterviewsAdmin === 'function' ? loadInterviewsAdmin() : Promise.resolve()
     ]).catch(err => console.error('[Dashboard] Data load error:', err));
 });
 

@@ -1,43 +1,73 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://www.jewelmodelschools.sch.ng/index.html</loc>
+    <loc>https://jewelmodelschools.com/</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://www.jewelmodelschools.sch.ng/about.html</loc>
+    <loc>https://jewelmodelschools.com/about.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.jewelmodelschools.sch.ng/admissions.html</loc>
+    <loc>https://jewelmodelschools.com/admissions.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.jewelmodelschools.sch.ng/branches.html</loc>
+    <loc>https://jewelmodelschools.com/branches.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.jewelmodelschools.sch.ng/awards.html</loc>
+    <loc>https://jewelmodelschools.com/awards.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.jewelmodelschools.sch.ng/contact.html</loc>
+    <loc>https://jewelmodelschools.com/contact.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.jewelmodelschools.sch.ng/blog.html</loc>
+    <loc>https://jewelmodelschools.com/blog.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.jewelmodelschools.sch.ng/literary-review.html</loc>
+    <loc>https://jewelmodelschools.com/literary-review.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://jewelmodelschools.com/lr-poetry.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://jewelmodelschools.com/lr-fiction.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://jewelmodelschools.com/lr-nonfiction.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://jewelmodelschools.com/lr-interviews.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://jewelmodelschools.com/lr-submissions.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://jewelmodelschools.com/lr-about.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
   </url>
 </urlset>

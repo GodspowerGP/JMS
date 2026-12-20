@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="page-title">Interview | Jewel Literary Magazine</title>
+    <meta name="description" id="page-desc" content="Read an interview from the Jewel Literary Magazine.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" id="page-canonical" href="https://jewelmodelschools.com/lr-interview.html">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Jewel Literary Magazine">
+    <meta property="og:url" id="og-url" content="https://jewelmodelschools.com/lr-interview.html">
+    <meta property="og:title" id="og-title" content="Interview | Jewel Literary Magazine">
+    <meta property="og:description" id="og-desc" content="Read an interview from the Jewel Literary Magazine.">
+    <meta property="og:image" id="og-image" content="https://jewelmodelschools.com/images/JLM%20logo.jpeg">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="images/logo.png">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,700;0,800;1,400;1,700&family=Montserrat:wght@600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- Bootstrap & Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css?v=4">
+
+    <style>
+        .lr-int-loading,
+        .lr-int-notfound {
+            min-height: 60vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 14px;
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-light, #64748b);
+        }
+
+        .lr-int-loading i,
+        .lr-int-notfound i {
+            font-size: 2.4rem;
+            opacity: 0.45;
+        }
+
+        .lr-int-hero {
+            background: linear-gradient(135deg, #0a2540 0%, #132d47 100%);
+            padding: 72px 0 56px;
+            position: relative;
+            overflow: hidden;
+            color: #ffffff;
+        }
+
+        .lr-int-hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse 60% 80% at 85% 45%, rgba(249, 115, 22, 0.10), transparent);
+            pointer-events: none;
+        }
+
+        .lr-int-hero .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: rgba(255, 255, 255, 0.65);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 24px;
+            transition: color 0.2s;
+        }
+
+        .lr-int-hero .back-link:hover {
+            color: #ffffff;
+        }
+
+        .lr-int-hero-title {
+            font-family: 'Montserrat', sans-serif;
+            font-size: clamp(2rem, 5vw, 3.2rem);
+            font-weight: 800;
+            color: #ffffff;
+            line-height: 1.15;
+            margin-bottom: 10px;
+        }
+
+        .lr-int-hero-subtitle {
+            font-family: 'Inter', sans-serif;
+            font-style: italic;
+            font-size: clamp(1rem, 2vw, 1.2rem);
+            color: rgba(255, 255, 255, 0.78);
+            margin-bottom: 22px;
+            max-width: 720px;
+        }
+
+        .lr-int-meta-card {
+            display: inline-flex;
+            align-items: center;
+            gap: 14px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 16px;
+            padding: 12px 20px;
+            backdrop-filter: blur(12px);
+            max-width: 100%;
+        }
+
+        .lr-int-meta-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--accent-orange, #f97316);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 16px;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .lr-int-meta-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .lr-int-body-section {
+            padding: 60px 0 76px;
+            background: var(--bg-light);
+        }
+
+        .lr-int-reading-frame {
+            max-width: 760px;
+            margin: 0 auto;
+        }
+
+        .lr-int-cover-wrap {
+            width: 100%;
+            border-radius: 18px;
+            overflow: hidden;
+            margin-bottom: 34px;
+            box-shadow: 0 10px 32px rgba(10, 37, 64, 0.10);
+            border: 1px solid #e2e8f0;
+        }
+
+        .lr-int-cover-wrap img {
+            width: 100%;
+            max-height: 480px;
+            object-fit: cover;
+            object-position: center top;
+            display: block;
+        }
+
+        .lr-int-ornament {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin: 34px 0;
+        }
+
+        .lr-int-ornament::before,
+        .lr-int-ornament::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(to right, transparent, #cbd5e1, transparent);
+        }
+
+        .lr-int-ornament i {
+            color: var(--accent-orange, #f97316);
+        }
+
+        .lr-int-footer-card {
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 18px;
+            padding: 26px 28px;
+            margin-top: 52px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .lr-int-footer-card::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: var(--accent-orange, #f97316);
+        }
+
+        .lr-int-footer-avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #0a2540, #163a5f);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 18px;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .lr-int-footer-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .lr-int-footer-section {
+            padding: 40px 0 70px;
+            background: #ffffff;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        @media (max-width: 576px) {
+            .lr-int-footer-card {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ═══ TOP UTILITY BAR ═══ -->
+    <div class="top-bar">
+        <div class="container">
+            <div class="top-bar-inner">
+                <div class="top-bar-left">
+                    <a href="mailto:jewelmodel1996@gmail.com"><i class="fas fa-envelope"></i>
+                        jewelmodel1996@gmail.com</a>
+                    <a href="tel:+2348037251044"><i class="fas fa-phone"></i> +234 803 725 1044</a>
+                    <a href="tel:+2348077158439"><i class="fas fa-phone"></i> +234 807 715 8439</a>
+                </div>
+                <div class="top-bar-right">
+                    <div class="top-bar-socials">
+                        <a href="https://www.facebook.com/share/1YLq4dXVFD/" target="_blank" aria-label="Facebook"><i
+                                class="fab fa-facebook-f"></i></a>
+                        <a href="https://www.instagram.com/jewel_model_schools?igsh=cjExNHlzMXBhZDU1"
+                            target="_blank" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                        <a href="https://x.com/JewelAbuja912" target="_blank" aria-label="Twitter"><i
+                                class="fa-brands fa-x-twitter"></i></a>
+                    </div>
+                    <a href="admissions.html" class="portal-link">Enrol Now <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ MAIN NAVBAR ═══ -->
+    <nav class="main-nav" id="mainNav">
+        <div class="container">
+            <div class="nav-inner">
+                <a href="literary-review.html" class="nav-logo">
+                    <img src="images/JLM logo.jpeg" alt="Jewel Literary Magazine Logo">
+                    <div class="logo-text">
+                        <h2 class="school-name">Jewel Literary Magazine</h2>
+                        <span class="school-tagline">Second to None</span>
+                    </div>
+                </a>
+                <ul class="nav-links" id="navLinks">
+                    <li><a href="index.html" class="nav-item-link">Home</a></li>
+                    <li><a href="about.html" class="nav-item-link">About Us</a></li>
+                    <li class="has-dropdown">
+                        <a href="#" class="nav-item-link active">Academics <i class="fas fa-chevron-down"
+                                style="font-size:0.7rem;"></i></a>
+                        <div class="dropdown-menu-custom">
+                            <a href="branches.html">Branches</a>
+                            <a href="admissions.html">Admission Info</a>
+                            <a href="blog.html">Blog</a>
+                            <a href="literary-review.html" class="active">Literary Magazine</a>
+                        </div>
+                    </li>
+                    <li><a href="awards.html" class="nav-item-link">Achievements</a></li>
+                    <li><a href="contact.html" class="nav-item-link">Contact Us</a></li>
+                </ul>
+                <div class="nav-cta">
+                    <a href="https://www.jewelmodelschools.sch.ng/" class="btn-enrol" target="_blank">Result Portal</a>
+                    <button class="hamburger" id="hamburger" aria-label="Menu">
+                        <span></span><span></span><span></span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div class="mobile-menu" id="mobileMenu">
+            <button class="mobile-close" id="mobileClose" aria-label="Close Menu"><i class="fas fa-times"></i></button>
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="about.html">About Us</a></li>
+                <li class="mobile-dropdown">
+                    <span class="mobile-dropdown-toggle active">Academics <i class="fas fa-chevron-down"
+                            style="font-size:1rem;"></i></span>
+                    <ul class="mobile-dropdown-menu">
+                        <li><a href="branches.html">Branches</a></li>
+                        <li><a href="admissions.html">Admission Info</a></li>
+                        <li><a href="blog.html">Blog</a></li>
+                        <li><a href="literary-review.html" class="active">Literary Magazine</a></li>
+                    </ul>
+                </li>
+                <li><a href="awards.html">Achievements</a></li>
+                <li><a href="contact.html">Contact Us</a></li>
+                <li><a href="https://www.jewelmodelschools.sch.ng/" class="mobile-portal-btn" target="_blank">Result Portal</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- ═══ STICKY SECONDARY SUB-NAV ═══ -->
+    <div class="lr-subnav-wrapper">
+        <div class="container">
+            <div class="lr-subnav-inner">
+                <ul class="lr-subnav-links">
+                    <li><a href="literary-review.html" class="lr-subnav-link">Archive</a></li>
+                    <li><a href="lr-poetry.html" class="lr-subnav-link">Poetry</a></li>
+                    <li><a href="lr-fiction.html" class="lr-subnav-link">Fiction</a></li>
+                    <li><a href="lr-nonfiction.html" class="lr-subnav-link">Non-Fiction</a></li>
+                    <li><a href="lr-submissions.html" class="lr-subnav-link">Submissions</a></li>
+                    <li><a href="lr-interviews.html" class="lr-subnav-link active">Interviews</a></li>
+                    <li><a href="lr-about.html" class="lr-subnav-link">About</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <main>
+        <!-- Loading State -->
+        <div id="lr-int-loading" class="lr-int-loading">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Loading interview&hellip;</p>
+        </div>
+
+        <!-- Not Found State -->
+        <div id="lr-int-notfound" class="lr-int-notfound d-none">
+            <i class="fas fa-book-open"></i>
+            <h2 style="color:var(--primary-blue);">Interview Not Found</h2>
+            <p style="max-width:460px;">This interview may not be published yet or the link may be incorrect. Browse our published conversations below.</p>
+            <a href="lr-interviews.html" class="btn-primary-jms d-inline-flex align-items-center gap-2 text-decoration-none px-4 py-3 mt-2">
+                <i class="fas fa-arrow-left"></i> Back to Interviews
+            </a>
+        </div>
+
+        <!-- Interview Content -->
+        <div id="lr-int-content" class="d-none">
+
+            <!-- Hero -->
+            <section class="lr-int-hero" id="lr-int-hero">
+                <div class="container">
+                    <a href="lr-interviews.html" class="back-link">
+                        <i class="fas fa-arrow-left"></i> Back to Interviews
+                    </a>
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                        <span class="lr-int-series-badge" id="lr-int-series-badge"></span>
+                    </div>
+                    <h1 class="lr-int-hero-title" id="lr-int-title">&mdash;</h1>
+                    <p class="lr-int-hero-subtitle d-none" id="lr-int-subtitle"></p>
+
+                    <div class="lr-int-meta-card">
+                        <div class="lr-int-meta-avatar" id="lr-int-hero-avatar">I</div>
+                        <div style="font-size:0.9rem; line-height:1.5;">
+                            <div class="fw-bold text-white" id="lr-int-interviewee-line">&mdash;</div>
+                            <div class="d-flex flex-wrap gap-3 text-white-50" style="font-size:0.82rem;">
+                                <span id="lr-int-interviewer-line" class="d-none"></span>
+                                <span id="lr-int-date-line"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Reading Body -->
+            <section class="lr-int-body-section">
+                <div class="container">
+                    <div class="lr-int-reading-frame">
+
+                        <!-- Portrait / Cover Image -->
+                        <div id="lr-int-cover-wrap" class="lr-int-cover-wrap d-none">
+                            <img id="lr-int-cover-img" src="" alt="Interviewee Portrait">
+                        </div>
+
+                        <!-- Scene-Setting Introduction (Paris Review style) -->
+                        <div id="lr-int-intro-box" class="lr-int-intro-box d-none">
+                            <span class="lr-int-intro-label">Introduction &amp; Setting</span>
+                            <p id="lr-int-intro-text" class="lr-int-intro-text"></p>
+                        </div>
+
+                        <!-- Featured Pull Quote -->
+                        <blockquote id="lr-int-pullquote" class="lr-int-pullquote d-none"></blockquote>
+
+                        <!-- Ornament Divider -->
+                        <div class="lr-int-ornament">
+                            <i class="fas fa-feather-alt"></i>
+                        </div>
+
+                        <!-- Full Q&A Transcript -->
+                        <div id="lr-int-transcript" class="lr-int-transcript"></div>
+
+                        <!-- Bottom Interviewee Attribution Card -->
+                        <div id="lr-int-footer-card" class="lr-int-footer-card d-none">
+                            <div class="lr-int-footer-avatar" id="lr-int-footer-avatar">I</div>
+                            <div style="flex:1; min-width:0;">
+                                <span style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.9px; color:var(--accent-orange,#f97316); display:block; margin-bottom:4px;">About the Interviewee</span>
+                                <h4 id="lr-int-footer-name" class="lr-int-serif" style="font-size:1.2rem; font-weight:800; color:#0a2540; margin-bottom:8px;"></h4>
+                                <p id="lr-int-footer-bio" style="font-size:0.94rem; line-height:1.75; color:#475569; margin:0;"></p>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+            <!-- Footer CTA -->
+            <section class="lr-int-footer-section">
+                <div class="container text-center">
+                    <p class="text-muted mb-4" style="font-size:15px;">
+                        Part of the <strong style="color:#0a2540;">Jewel Literary Magazine</strong> Interviews Series
+                    </p>
+                    <div class="d-flex flex-wrap gap-3 justify-content-center">
+                        <a href="lr-interviews.html" class="d-inline-flex align-items-center gap-2 text-decoration-none px-4 py-3" style="background:#e2e8f0; border-radius:30px; color:#0a2540; font-weight:600; font-size:14px;">
+                            <i class="fas fa-arrow-left"></i> All Interviews
+                        </a>
+                        <a href="literary-review.html" class="btn-primary-jms d-inline-flex align-items-center gap-2 text-decoration-none px-4 py-3">
+                            <i class="fas fa-book-open"></i> Explore Magazine Archive
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- ═══ FOOTER ═══ -->
+    <footer class="site-footer">
+        <div class="container">
+            <div class="row">
+                <div class="footer-brand col-12 col-xl-4 mb-5 mb-xl-0">
+                    <a href="index.html" class="nav-logo">
+                        <img src="images/logo.png" alt="Jewel Model Schools Logo" class="mb-0">
+                        <div class="logo-text">
+                            <h2 class="school-name">Jewel Model Schools</h2>
+                            <span class="school-tagline">Second to None</span>
+                        </div>
+                    </a>
+                    <p class="pt-4">Jewel Model Schools is dedicated to providing a holistic education that prepares future leaders for global success since 1996.</p>
+                    <div class="footer-socials">
+                        <a href="https://www.facebook.com/share/1YLq4dXVFD/" target="_blank" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                        <a href="https://www.instagram.com/jewel_model_schools?igsh=cjExNHlzMXBhZDU1" target="_blank" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                        <a href="https://x.com/JewelAbuja912" target="_blank" aria-label="Twitter"><i class="fa-brands fa-x-twitter"></i></a>
+                    </div>
+                </div>
+                <div class="footer-col col-12 col-md-6 col-xl-2">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="about.html">About Us</a></li>
+                        <li><a href="branches.html">Our Campuses</a></li>
+                        <li><a href="awards.html">Achievements</a></li>
+                        <li><a href="awards.html#jmsGallerySection">Gallery</a></li>
+                        <li><a href="admissions.html">Admissions</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col col-12 col-md-6 col-xl-3">
+                    <h4>Contact</h4>
+                    <ul>
+                        <li><a href="mailto:jewelmodel1996@gmail.com" target="_blank"><i class="fas fa-envelope"></i> jewelmodel1996@gmail.com</a></li>
+                        <li><a href="tel:07031586881" target="_blank"><i class="fas fa-phone"></i> 0703 158 6881</a></li>
+                        <li><a href="tel:08038840260" target="_blank"><i class="fas fa-phone"></i> 0803 884 0260</a></li>
+                        <li><a href="tel:08169537716" target="_blank"><i class="fas fa-phone"></i> 0816 953 7716</a></li>
+                        <li><i class="fas fa-map-marker-alt"></i> Kukwaba, Kubwa Village, Abuja</li>
+                    </ul>
+                </div>
+                <div class="footer-col col-12 col-xl-3 mt-3 mt-xl-0">
+                    <h4>Result Portal</h4>
+                    <p>Access grades, results, and school updates via our online portal.</p>
+                    <a href="https://www.jewelmodelschools.sch.ng/" class="portal-btn" target="_blank">Login to Portal <i class="fas fa-external-link-alt"></i></a>
+                </div>
+            </div>
+            <div class="footer-bottom d-flex flex-wrap">
+                <p>&copy; 2026 Jewel Model Schools. All Rights Reserved.</p>
+                <p>Built with Excellence.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Supabase CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- JMS Scripts -->
+    <script src="js/supabase-config.js"></script>
+    <script src="js/main.js"></script>
+
+    <script>
+    'use strict';
+
+    document.addEventListener('DOMContentLoaded', async () => {
+        const params = new URLSearchParams(window.location.search);
+        const id     = params.get('id');
+
+        const loadingEl  = document.getElementById('lr-int-loading');
+        const notFoundEl = document.getElementById('lr-int-notfound');
+        const contentEl  = document.getElementById('lr-int-content');
+
+        if (!id) {
+            showEl(notFoundEl); hideEl(loadingEl);
+            return;
+        }
+
+        try {
+            const { data: interview, error } = await supabaseClient
+                .from('lr_interviews')
+                .select('*')
+                .eq('id', id)
+                .eq('status', 'published')
+                .single();
+
+            if (error || !interview) {
+                showEl(notFoundEl); hideEl(loadingEl);
+                return;
+            }
+
+            renderInterview(interview);
+            hideEl(loadingEl);
+            showEl(contentEl);
+        } catch (err) {
+            console.error('[lr-interview] Load error:', err);
+            showEl(notFoundEl); hideEl(loadingEl);
+        }
+    });
+
+    function renderInterview(item) {
+        const interviewee = item.interviewee_name || item.title || 'Interview';
+        const hasDistinctHeadline = item.title && item.title.trim().toLowerCase() !== interviewee.trim().toLowerCase();
+        const seriesText = formatSeriesLabel(item.series, item.interview_number, item.issue_label);
+        const initials = getInitials(interviewee);
+
+        const pageUrl   = `https://jewelmodelschools.com/lr-interview.html?id=${encodeURIComponent(item.id)}`;
+        const pageTitle = `${interviewee} — ${item.series || 'Interview'} | Jewel Literary Magazine`;
+        const pageDesc  = `Read the Jewel Literary Magazine interview with ${interviewee}${item.interviewer_name ? ', interviewed by ' + item.interviewer_name : ''}.`;
+        document.getElementById('page-title').textContent = pageTitle;
+        document.getElementById('page-desc').setAttribute('content', pageDesc);
+        document.getElementById('page-canonical')?.setAttribute('href', pageUrl);
+        document.getElementById('og-url')?.setAttribute('content', pageUrl);
+        document.getElementById('og-title')?.setAttribute('content', pageTitle);
+        document.getElementById('og-desc')?.setAttribute('content', pageDesc);
+        if (item.cover_image && item.cover_display !== 'placeholder') {
+            document.getElementById('og-image')?.setAttribute('content', item.cover_image);
+        }
+
+        const ldScript = document.createElement('script');
+        ldScript.type = 'application/ld+json';
+        ldScript.textContent = JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'Article',
+            headline: pageTitle,
+            description: pageDesc,
+            url: pageUrl,
+            datePublished: item.published_at || item.created_at,
+            publisher: { '@type': 'Organization', name: 'Jewel Literary Magazine' },
+            isPartOf: { '@type': 'Periodical', name: 'Jewel Literary Magazine', url: 'https://jewelmodelschools.com/literary-review.html' }
+        });
+        document.head.appendChild(ldScript);
+
+        // Series & issue badge
+        document.getElementById('lr-int-series-badge').innerHTML = `<i class="fas fa-feather-alt"></i> ${esc(seriesText)}`;
+
+        // Main title & subtitle
+        document.getElementById('lr-int-title').textContent = interviewee;
+        const subtitleEl = document.getElementById('lr-int-subtitle');
+        if (hasDistinctHeadline) {
+            subtitleEl.textContent = item.title;
+            subtitleEl.classList.remove('d-none');
+        }
+
+        // Hero avatar & meta
+        const heroAvatar = document.getElementById('lr-int-hero-avatar');
+        const showAuthorPhoto = item.author_display === 'photo' && item.author_image;
+        if (showAuthorPhoto) {
+            heroAvatar.innerHTML = `<img src="${esc(item.author_image)}" alt="${esc(interviewee)}">`;
+        } else {
+            heroAvatar.textContent = initials;
+        }
+
+        document.getElementById('lr-int-interviewee-line').textContent = interviewee;
+
+        const interviewerEl = document.getElementById('lr-int-interviewer-line');
+        if (item.interviewer_name) {
+            interviewerEl.innerHTML = `<i class="fas fa-comments me-1" style="color:var(--accent-orange,#f97316);"></i> Interviewed by ${esc(item.interviewer_name)}`;
+            interviewerEl.classList.remove('d-none');
+        }
+
+        const displayDate = item.interview_date || item.published_at || item.created_at;
+        if (displayDate) {
+            const formatted = new Date(displayDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+            document.getElementById('lr-int-date-line').innerHTML = `<i class="fas fa-calendar-alt me-1" style="color:var(--accent-orange,#f97316);"></i> ${formatted}`;
+        }
+
+        // Cover / Feature Image (only when cover_display !== 'placeholder')
+        if (item.cover_image && item.cover_display !== 'placeholder') {
+            const coverWrap = document.getElementById('lr-int-cover-wrap');
+            const coverImg  = document.getElementById('lr-int-cover-img');
+            coverImg.src = item.cover_image;
+            coverImg.alt = `${interviewee}`;
+            coverWrap.classList.remove('d-none');
+        }
+
+        // Introduction preamble
+        if (item.introduction && item.introduction.trim()) {
+            document.getElementById('lr-int-intro-text').textContent = item.introduction.trim();
+            document.getElementById('lr-int-intro-box').classList.remove('d-none');
+        }
+
+        // Pull Quote
+        if (item.pull_quote && item.pull_quote.trim()) {
+            const pq = document.getElementById('lr-int-pullquote');
+            pq.textContent = `\u201C${item.pull_quote.trim().replace(/^[""\u201C]+|[""\u201D]+$/g, '')}\u201D`;
+            pq.classList.remove('d-none');
+        }
+
+        // Full Q&A Transcript
+        const transcriptEl = document.getElementById('lr-int-transcript');
+        const body = item.transcript || '';
+        const isHtml = /<[a-z][\s\S]*>/i.test(body);
+        if (isHtml) {
+            transcriptEl.innerHTML = body;
+        } else {
+            transcriptEl.innerHTML = body
+                .split(/\n\n+/)
+                .map(p => `<p>${esc(p.trim()).replace(/\n/g, '<br>')}</p>`)
+                .join('');
+        }
+
+        transcriptEl.querySelectorAll('a[href^="http"]').forEach(a => {
+            a.setAttribute('target', '_blank');
+            a.setAttribute('rel', 'noopener noreferrer');
+        });
+
+        // Bottom Interviewee Attribution Card
+        if (item.interviewee_bio && item.interviewee_bio.trim()) {
+            const footerAvatar = document.getElementById('lr-int-footer-avatar');
+            if (showAuthorPhoto) {
+                footerAvatar.innerHTML = `<img src="${esc(item.author_image)}" alt="${esc(interviewee)}">`;
+            } else {
+                footerAvatar.textContent = initials;
+            }
+            document.getElementById('lr-int-footer-name').textContent = interviewee;
+            document.getElementById('lr-int-footer-bio').textContent = item.interviewee_bio.trim();
+            document.getElementById('lr-int-footer-card').classList.remove('d-none');
+        }
+    }
+
+    function formatSeriesLabel(series, num, issue) {
+        const parts = [];
+        if (series) parts.push(series);
+        if (num) parts.push(`No. ${num}`);
+        if (issue) parts.push(issue);
+        return parts.join(' \u00B7 ') || 'Interview';
+    }
+
+    function getInitials(name) {
+        if (!name) return 'I';
+        const parts = name.trim().split(/\s+/);
+        if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+        return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+
+    function showEl(el) { if (el) el.classList.remove('d-none'); }
+    function hideEl(el) { if (el) el.classList.add('d-none'); }
+
+    function esc(str) {
+        if (!str) return '';
+        return String(str)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    </script>
+
+</body>
+
+</html>

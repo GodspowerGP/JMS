@@ -171,6 +171,7 @@ function renderAuditLogsList(logs) {
     const TARGET_LABELS = {
         BLOG_POST:     'Blog Post',
         LITERARY_WORK: 'Literary Work',
+        INTERVIEW:     'Interview',
         INBOX_MESSAGE: 'Contact Message'
     };
 

@@ -6,7 +6,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title id="page-title">Reading | Jewel Literary Magazine</title>
     <meta name="description" id="page-desc" content="Read a published work from the Jewel Literary Magazine.">
-    <meta name="robots" content="noindex"><!-- individual works indexed only after launch -->
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" id="page-canonical" href="https://jewelmodelschools.com/lr-work.html">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Jewel Literary Magazine">
+    <meta property="og:url" id="og-url" content="https://jewelmodelschools.com/lr-work.html">
+    <meta property="og:title" id="og-title" content="Reading | Jewel Literary Magazine">
+    <meta property="og:description" id="og-desc" content="Read a published work from the Jewel Literary Magazine.">
+    <meta property="og:image" id="og-image" content="https://jewelmodelschools.com/images/JLM%20logo.jpeg">
 
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="images/logo.png">
@@ -485,6 +492,7 @@
                     <li><a href="lr-fiction.html" class="lr-subnav-link">Fiction</a></li>
                     <li><a href="lr-nonfiction.html" class="lr-subnav-link">Non-Fiction</a></li>
                     <li><a href="lr-submissions.html" class="lr-subnav-link">Submissions</a></li>
+                    <li><a href="lr-interviews.html" class="lr-subnav-link">Interviews</a></li>
                     <li><a href="lr-about.html" class="lr-subnav-link">About</a></li>
                 </ul>
             </div>
@@ -704,9 +712,10 @@
     });
 
     function parseLRWorkMeta(work) {
-        if (!work) return { coverImage: null, authorImage: null, authorDisplay: 'abbreviation', isAnonymous: false, displayName: 'Anonymous', cleanInfo: '' };
+        if (!work) return { coverImage: null, coverDisplay: 'placeholder', authorImage: null, authorDisplay: 'abbreviation', isAnonymous: false, displayName: 'Anonymous', cleanInfo: '' };
 
         let coverImage = work.image_url || work.cover_image || null;
+        let coverDisplay = work.cover_display || null;
         let authorImage = work.author_image || null;
         let authorDisplay = work.author_image_display || 'abbreviation';
         let authorInfo = work.author_info || '';
@@ -717,6 +726,12 @@
             if (coverMatch) {
                 if (!coverImage) coverImage = coverMatch[1];
                 authorInfo = authorInfo.replace(/\[COVER:[^\]]+\]\s*/g, '');
+            }
+
+            const coverDisplayMatch = authorInfo.match(/\[COVER_DISPLAY:([^\]]+)\]/);
+            if (coverDisplayMatch) {
+                coverDisplay = coverDisplayMatch[1];
+                authorInfo = authorInfo.replace(/\[COVER_DISPLAY:[^\]]+\]\s*/g, '');
             }
 
             const authorImgMatch = authorInfo.match(/\[AUTHOR_IMG:([^\]]+)\]/);
@@ -737,11 +752,16 @@
             }
         }
 
+        if (coverDisplay === 'placeholder') {
+            coverImage = null;
+        }
+
         const isAnonymous = (work.author_name || '').toLowerCase() === 'anonymous' || (work.author_info && work.author_info.includes('[ANON:'));
         const displayName = isAnonymous ? 'Anonymous' : (authorName || 'Anonymous');
 
         return {
             coverImage,
+            coverDisplay: coverDisplay || (coverImage ? 'image' : 'placeholder'),
             authorImage,
             authorDisplay,
             isAnonymous,
@@ -773,10 +793,34 @@
             coverWrap.classList.add('d-none');
         }
 
-        // Update <title> & meta
-        document.getElementById('page-title').textContent = `${work.title} | Jewel Literary Magazine`;
-        document.getElementById('page-desc').setAttribute('content',
-            `Read "${work.title}" by ${authorName} — Jewel Literary Magazine.`);
+        // Update <title> & SEO meta + canonical + JSON-LD
+        const pageUrl   = `https://jewelmodelschools.com/lr-work.html?id=${encodeURIComponent(work.id)}`;
+        const pageTitle = `${work.title} | Jewel Literary Magazine`;
+        const pageDesc  = `Read "${work.title}" by ${authorName} in Jewel Literary Magazine (${cfg.label}).`;
+        document.getElementById('page-title').textContent = pageTitle;
+        document.getElementById('page-desc').setAttribute('content', pageDesc);
+        document.getElementById('page-canonical')?.setAttribute('href', pageUrl);
+        document.getElementById('og-url')?.setAttribute('content', pageUrl);
+        document.getElementById('og-title')?.setAttribute('content', pageTitle);
+        document.getElementById('og-desc')?.setAttribute('content', pageDesc);
+        if (meta.coverImage) {
+            document.getElementById('og-image')?.setAttribute('content', meta.coverImage);
+        }
+
+        const ldScript = document.createElement('script');
+        ldScript.type = 'application/ld+json';
+        ldScript.textContent = JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'Article',
+            headline: work.title,
+            description: pageDesc,
+            url: pageUrl,
+            datePublished: work.published_at || work.created_at,
+            author: { '@type': 'Person', name: authorName },
+            publisher: { '@type': 'Organization', name: 'Jewel Literary Magazine' },
+            isPartOf: { '@type': 'Periodical', name: 'Jewel Literary Magazine', url: 'https://jewelmodelschools.com/literary-review.html' }
+        });
+        document.head.appendChild(ldScript);
 
         // Back links
         document.getElementById('lr-back-link').href       = cfg.backHref;

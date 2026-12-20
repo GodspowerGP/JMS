@@ -608,6 +608,11 @@
                 <i class="fas fa-feather-alt me-2"></i>Literary Magazine
             </button>
         </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="interviews-tab" data-bs-toggle="tab" data-bs-target="#interviews-panel" type="button" role="tab" style="font-weight:600; border-radius: 8px;">
+                <i class="fas fa-comments me-2"></i>Interviews
+            </button>
+        </li>
         <li class="nav-item d-none" id="audit-tab-item" role="presentation">
             <button class="nav-link" id="audit-tab" data-bs-toggle="tab" data-bs-target="#audit-panel" type="button" role="tab" style="font-weight:600; border-radius: 8px;">
                 <i class="fas fa-history me-2"></i>Audit Trail
@@ -906,8 +911,21 @@
                                 <i class="fas fa-trash"></i> Remove
                             </button>
                         </div>
+                        <div class="mt-2 p-2 rounded" style="background:#f8fafc; border:1px solid var(--border);">
+                            <span style="font-size:12.5px; font-weight:600; color:var(--primary); display:block; margin-bottom:4px;">Public Cover Display:</span>
+                            <div class="d-flex align-items-center gap-3 flex-wrap">
+                                <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-size:13px; margin:0;">
+                                    <input type="radio" name="lr-cover-display" value="placeholder" id="lr-cover-display-placeholder" checked style="cursor:pointer;">
+                                    <span>Placeholder Text &amp; Background</span>
+                                </label>
+                                <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-size:13px; margin:0;">
+                                    <input type="radio" name="lr-cover-display" value="image" id="lr-cover-display-image" style="cursor:pointer;">
+                                    <span>Display Uploaded Image</span>
+                                </label>
+                            </div>
+                        </div>
                         <small style="color:var(--muted); font-size:12px; display:block; margin-top:4px;">
-                            Replaces the static placeholder on cards and the reader page.
+                            Choose between the default gradient placeholder or an uploaded cover image for this work.
                         </small>
                     </div>
 
@@ -990,6 +1008,259 @@
 
     </div><!-- /lr-panel -->
 
+    <!-- ══ INTERVIEWS PANEL ══════════════════════════════════════════════════ -->
+    <div class="tab-pane fade" id="interviews-panel" role="tabpanel">
+
+        <!-- One-time DB Setup Notice (auto-hidden when lr_interviews table exists) -->
+        <div id="int-db-setup-alert" class="alert alert-warning d-none mb-4" style="border-radius:14px; border:1px solid #fde68a;">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+                <div>
+                    <h6 class="fw-bold mb-1"><i class="fas fa-database me-2"></i>One-Time Database Setup Required for Interviews</h6>
+                    <p class="mb-0" style="font-size:13px;">
+                        The <code>lr_interviews</code> table has not been created in Supabase yet. Copy the setup SQL (or open <code>supabase_interviews_setup.sql</code>) and run it once in your <strong>Supabase Dashboard &rarr; SQL Editor</strong>.
+                    </p>
+                </div>
+                <button type="button" id="int-copy-sql-btn" class="btn-jms-primary" style="padding:8px 16px; font-size:12.5px;">
+                    <i class="fas fa-copy"></i> Copy Setup SQL
+                </button>
+            </div>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-comments"></i></div>
+                <div>
+                    <div class="stat-label">Total Interviews</div>
+                    <div class="stat-value" id="int-stat-total">—</div>
+                </div>
+            </div>
+            <div class="stat-card s-success">
+                <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+                <div>
+                    <div class="stat-label">Published</div>
+                    <div class="stat-value" id="int-stat-published">—</div>
+                </div>
+            </div>
+            <div class="stat-card s-warning">
+                <div class="stat-icon"><i class="fas fa-pen-alt"></i></div>
+                <div>
+                    <div class="stat-label">Drafts</div>
+                    <div class="stat-value" id="int-stat-drafts">—</div>
+                </div>
+            </div>
+            <div class="stat-card s-info">
+                <div class="stat-icon"><i class="fas fa-star"></i></div>
+                <div>
+                    <div class="stat-label">Featured</div>
+                    <div class="stat-value" id="int-stat-featured">—</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add / Edit Interview Form -->
+        <div class="section-card">
+            <div class="section-card-header">
+                <h2 id="int-form-heading"><i class="fas fa-plus-circle"></i> Add New Interview</h2>
+                <a href="lr-interviews.html" target="_blank" class="btn-jms-secondary" style="font-size:12px; padding:7px 14px;">
+                    <i class="fas fa-external-link-alt"></i> View Interviews
+                </a>
+            </div>
+
+            <div id="int-form-error" style="display:none; color:var(--danger); background:#fef2f2; border:1px solid #fecaca; padding:12px 16px; border-radius:8px; margin-bottom:20px; font-size:13px; font-weight:500;"></div>
+
+            <form id="int-form" novalidate>
+                <!-- Row 1: Interviewee + Headline -->
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label class="form-label" for="int-interviewee-name">Interviewee Name *</label>
+                        <input type="text" class="form-control" id="int-interviewee-name" placeholder="e.g. Chimamanda Ngozi Adichie" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="int-title">Display Headline / Subtitle (Optional)</label>
+                        <input type="text" class="form-control" id="int-title" placeholder="e.g. On Memory, Voice, and Craft">
+                    </div>
+                </div>
+
+                <!-- Row 2: Series + Number + Issue -->
+                <div class="row g-3 mb-3">
+                    <div class="col-md-5">
+                        <label class="form-label" for="int-series">Craft Series *</label>
+                        <select class="form-control" id="int-series" style="appearance:auto;">
+                            <option value="The Art of Fiction">The Art of Fiction</option>
+                            <option value="The Art of Poetry">The Art of Poetry</option>
+                            <option value="The Art of Nonfiction">The Art of Nonfiction</option>
+                            <option value="Writers at Work">Writers at Work</option>
+                            <option value="Editorial Spotlight">Editorial Spotlight</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label" for="int-number">Series No.</label>
+                        <input type="number" min="1" class="form-control" id="int-number" placeholder="e.g. 1">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label" for="int-issue">Issue / Season</label>
+                        <input type="text" class="form-control" id="int-issue" placeholder="e.g. Issue 01 · Spring 2026">
+                    </div>
+                </div>
+
+                <!-- Row 3: Interviewer + Interview Date -->
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label class="form-label" for="int-interviewer-name">Interviewed By</label>
+                        <input type="text" class="form-control" id="int-interviewer-name" placeholder="e.g. Editorial Desk / Staff Writer">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="int-date">Date Conducted</label>
+                        <input type="date" class="form-control" id="int-date">
+                    </div>
+                </div>
+
+                <!-- Interviewee Bio -->
+                <div class="form-group">
+                    <label class="form-label" for="int-interviewee-bio">About the Interviewee (Bio / Affiliation)</label>
+                    <input type="text" class="form-control" id="int-interviewee-bio" placeholder="e.g. Award-winning novelist, educator, and poet based in Abuja.">
+                </div>
+
+                <!-- Scene-setting Introduction -->
+                <div class="form-group">
+                    <label class="form-label" for="int-introduction">Introduction &amp; Setting (Paris Review Preamble)</label>
+                    <textarea class="form-control" id="int-introduction" rows="3" placeholder="Briefly describe where and how this conversation took place, the interviewee's work, and key context before the Q&A begins..."></textarea>
+                </div>
+
+                <!-- Pull Quote -->
+                <div class="form-group">
+                    <label class="form-label" for="int-pull-quote">Featured Pull Quote (Optional)</label>
+                    <input type="text" class="form-control" id="int-pull-quote" placeholder="A memorable line from the conversation to spotlight on the archive and reader page">
+                </div>
+
+                <!-- Transcript Quill Editor -->
+                <div class="form-group">
+                    <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+                        <label class="form-label mb-0">Full Interview Transcript (Q&amp;A) *</label>
+                        <button type="button" id="int-insert-qa-btn" class="btn-jms-secondary" style="font-size:12px; padding:5px 12px;">
+                            <i class="fas fa-plus"></i> Insert Q&amp;A Turn
+                        </button>
+                    </div>
+                    <div class="quill-wrapper">
+                        <div id="int-quill-editor"></div>
+                    </div>
+                </div>
+
+                <!-- Cover Image & Author Photo (each with Placeholder vs Image toggle) -->
+                <div class="form-grid-2 mb-3">
+                    <div class="form-group mb-0">
+                        <label class="form-label" for="int-cover-file">
+                            <i class="fas fa-image" style="color:var(--orange);"></i> Interview Cover / Feature Image
+                        </label>
+                        <input class="form-control" type="file" id="int-cover-file" accept="image/*">
+                        <input type="hidden" id="int-current-cover-url">
+                        <div class="img-preview-wrap d-flex align-items-center gap-2 mt-2">
+                            <img id="int-cover-preview" src="" alt="Cover Preview" style="max-width:180px; max-height:110px; border-radius:8px; border:2px solid var(--border); display:none; object-fit:cover;">
+                            <button type="button" id="int-remove-cover-btn" class="btn btn-sm btn-outline-danger" style="display:none; font-size:12px; padding:4px 10px;">
+                                <i class="fas fa-trash"></i> Remove
+                            </button>
+                        </div>
+                        <div class="mt-2 p-2 rounded" style="background:#f8fafc; border:1px solid var(--border);">
+                            <span style="font-size:12.5px; font-weight:600; color:var(--primary); display:block; margin-bottom:4px;">Public Cover Display:</span>
+                            <div class="d-flex align-items-center gap-3 flex-wrap">
+                                <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-size:13px; margin:0;">
+                                    <input type="radio" name="int-cover-display" value="placeholder" id="int-cover-display-placeholder" checked style="cursor:pointer;">
+                                    <span>Placeholder Text &amp; Background</span>
+                                </label>
+                                <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-size:13px; margin:0;">
+                                    <input type="radio" name="int-cover-display" value="image" id="int-cover-display-image" style="cursor:pointer;">
+                                    <span>Display Uploaded Image</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group mb-0">
+                        <label class="form-label" for="int-author-file">
+                            <i class="fas fa-user-circle" style="color:var(--primary);"></i> Interviewee / Author Photo
+                        </label>
+                        <input class="form-control" type="file" id="int-author-file" accept="image/*">
+                        <input type="hidden" id="int-current-author-url">
+                        <div class="img-preview-wrap d-flex align-items-center gap-2 mt-2">
+                            <img id="int-author-preview" src="" alt="Author Preview" style="width:48px; height:48px; border-radius:50%; border:2px solid var(--border); display:none; object-fit:cover;">
+                            <button type="button" id="int-remove-author-btn" class="btn btn-sm btn-outline-danger" style="display:none; font-size:12px; padding:4px 10px;">
+                                <i class="fas fa-trash"></i> Remove
+                            </button>
+                        </div>
+                        <div class="mt-2 p-2 rounded" style="background:#f8fafc; border:1px solid var(--border);">
+                            <span style="font-size:12.5px; font-weight:600; color:var(--primary); display:block; margin-bottom:4px;">Public Author Avatar:</span>
+                            <div class="d-flex align-items-center gap-3 flex-wrap">
+                                <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-size:13px; margin:0;">
+                                    <input type="radio" name="int-author-display" value="initials" id="int-author-display-initials" checked style="cursor:pointer;">
+                                    <span>Initials / Abbreviation</span>
+                                </label>
+                                <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-size:13px; margin:0;">
+                                    <input type="radio" name="int-author-display" value="photo" id="int-author-display-photo" style="cursor:pointer;">
+                                    <span>Display Photo</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-grid-2 align-items-center">
+                    <div class="form-group mb-0">
+                        <label class="form-label" for="int-status">Status</label>
+                        <select class="form-control" id="int-status" style="max-width:220px; appearance:auto;">
+                            <option value="draft">Draft</option>
+                            <option value="published">Published</option>
+                        </select>
+                    </div>
+                    <div class="form-group mb-0" style="padding-top:28px;">
+                        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:500; font-size:14px;">
+                            <input type="checkbox" id="int-featured" style="width:16px;height:16px;cursor:pointer;">
+                            Feature in Interviews Spotlight
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:24px;">
+                    <button type="submit" class="btn-jms-primary" id="int-submit-btn">
+                        <i class="fas fa-paper-plane"></i> Save Interview
+                    </button>
+                    <button type="button" class="btn-jms-secondary" id="int-cancel-btn" style="display:none;">
+                        <i class="fas fa-times"></i> Cancel Edit
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Interviews List -->
+        <div class="section-card">
+            <div class="section-card-header">
+                <h2><i class="fas fa-list-ul"></i> Managed Interviews</h2>
+            </div>
+            <div class="posts-toolbar d-flex flex-wrap gap-2">
+                <div class="search-box" style="flex:1; min-width:200px;">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="int-search" placeholder="Search interviewee, interviewer, or series…">
+                </div>
+                <select class="form-select" id="int-filter-series" style="width:auto; min-width:180px; border-radius:10px; font-size:13px; height:38px;">
+                    <option value="all">All Series</option>
+                    <option value="The Art of Fiction">The Art of Fiction</option>
+                    <option value="The Art of Poetry">The Art of Poetry</option>
+                    <option value="The Art of Nonfiction">The Art of Nonfiction</option>
+                    <option value="Writers at Work">Writers at Work</option>
+                    <option value="Editorial Spotlight">Editorial Spotlight</option>
+                </select>
+            </div>
+            <div id="int-list">
+                <div class="empty-state">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <p>Loading interviews…</p>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- /interviews-panel -->
+
         <!-- ══ AUDIT PANEL ══════════════════════════════════════════════════ -->
         <div class="tab-pane fade" id="audit-panel" role="tabpanel">
             <div class="section-card">
@@ -1023,6 +1294,7 @@
                             <option value="all">All Targets</option>
                             <option value="BLOG_POST">Blog Posts</option>
                             <option value="LITERARY_WORK">Literary Magazine</option>
+                            <option value="INTERVIEW">Interviews</option>
                             <option value="INBOX_MESSAGE">Inbox Messages</option>
                         </select>
                     </div>
@@ -1143,6 +1415,36 @@
     </div>
 </div>
 
+<!-- ══ INTERVIEW DELETE CONFIRMATION MODAL ══════════════════════════════ -->
+<div class="modal fade" id="int-delete-modal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" style="font-weight:700; color:var(--danger);">
+                    <i class="fas fa-exclamation-triangle me-2"></i>Delete Interview?
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p style="color:var(--muted); font-size:14px; margin:0;">
+                    You are about to permanently delete the interview with:
+                </p>
+                <p id="int-delete-title" style="font-weight:600; margin-top:8px; color:var(--text);"></p>
+                <p style="color:var(--danger); font-size:13px; margin-top:8px;">
+                    <i class="fas fa-info-circle"></i>
+                    This action cannot be undone.
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-jms-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button class="btn-danger-jms" id="int-confirm-delete-btn">
+                    <i class="fas fa-trash me-1"></i> Delete Permanently
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- ══ TOAST NOTIFICATION ════════════════════════════════════════════════ -->
 <div class="toast-notification" id="toast-notification">
     <span id="toast-msg"></span>
@@ -1159,6 +1461,7 @@
 <script src="js/supabase-config.js"></script>
 <script src="js/admin.js"></script>
 <script src="js/lr-admin.js"></script>
+<script src="js/lr-interviews-admin.js"></script>
 <script src="js/audit.js"></script>
 </body>
 </html>

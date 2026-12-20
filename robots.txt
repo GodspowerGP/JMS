@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin_dashboard.html
 Disallow: /admin_login.html
 
-Sitemap: https://www.jewelmodelschools.sch.ng/sitemap.xml
+Sitemap: https://jewelmodelschools.com/sitemap.xml

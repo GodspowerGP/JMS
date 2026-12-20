@@ -63,9 +63,10 @@ const LR_GENRE_CONFIG = {
 };
 
 function parseLRWorkMeta(work) {
-    if (!work) return { coverImage: null, authorImage: null, authorDisplay: 'abbreviation', isAnonymous: false, displayName: 'Anonymous', cleanInfo: '' };
+    if (!work) return { coverImage: null, coverDisplay: 'placeholder', authorImage: null, authorDisplay: 'abbreviation', isAnonymous: false, displayName: 'Anonymous', cleanInfo: '' };
 
     let coverImage = work.image_url || work.cover_image || null;
+    let coverDisplay = work.cover_display || null;
     let authorImage = work.author_image || null;
     let authorDisplay = work.author_image_display || 'abbreviation';
     let authorInfo = work.author_info || '';
@@ -76,6 +77,12 @@ function parseLRWorkMeta(work) {
         if (coverMatch) {
             if (!coverImage) coverImage = coverMatch[1];
             authorInfo = authorInfo.replace(/\[COVER:[^\]]+\]\s*/g, '');
+        }
+
+        const coverDisplayMatch = authorInfo.match(/\[COVER_DISPLAY:([^\]]+)\]/);
+        if (coverDisplayMatch) {
+            coverDisplay = coverDisplayMatch[1];
+            authorInfo = authorInfo.replace(/\[COVER_DISPLAY:[^\]]+\]\s*/g, '');
         }
 
         const authorImgMatch = authorInfo.match(/\[AUTHOR_IMG:([^\]]+)\]/);
@@ -96,11 +103,16 @@ function parseLRWorkMeta(work) {
         }
     }
 
+    if (coverDisplay === 'placeholder') {
+        coverImage = null;
+    }
+
     const isAnonymous = (work.author_name || '').toLowerCase() === 'anonymous' || (work.author_info && work.author_info.includes('[ANON:'));
     const displayName = isAnonymous ? 'Anonymous' : (authorName || 'Anonymous');
 
     return {
         coverImage,
+        coverDisplay: coverDisplay || (coverImage ? 'image' : 'placeholder'),
         authorImage,
         authorDisplay,
         isAnonymous,
