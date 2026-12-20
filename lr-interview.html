@@ -184,13 +184,13 @@
         .lr-int-footer-card {
             display: flex;
             align-items: flex-start;
-            gap: 20px;
+            gap: 26px;
             background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 18px;
-            padding: 26px 28px;
+            border: 1px solid #e8edf5;
+            border-radius: 20px;
+            padding: 30px 32px;
             margin-top: 52px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+            box-shadow: 0 8px 30px rgba(10, 37, 64, 0.05);
             position: relative;
             overflow: hidden;
         }
@@ -206,24 +206,40 @@
         }
 
         .lr-int-footer-avatar {
-            width: 56px;
-            height: 56px;
+            width: 72px;
+            height: 72px;
             border-radius: 50%;
             background: linear-gradient(135deg, #0a2540, #163a5f);
             color: #ffffff;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-weight: 700;
-            font-size: 18px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 800;
+            font-size: 22px;
+            letter-spacing: 0.5px;
             flex-shrink: 0;
+            border: 2px solid rgba(249, 115, 22, 0.45);
+            box-shadow: 0 6px 18px rgba(10, 37, 64, 0.12);
             overflow: hidden;
+        }
+
+        .lr-int-footer-avatar.has-photo {
+            width: 116px;
+            height: 116px;
+            border: 4px solid #ffffff;
+            outline: 2px solid rgba(249, 115, 22, 0.45);
+            box-shadow: 0 10px 26px rgba(10, 37, 64, 0.15);
+            background: #f1f5f9;
         }
 
         .lr-int-footer-avatar img {
             width: 100%;
             height: 100%;
+            border-radius: 50%;
             object-fit: cover;
+            object-position: center top;
+            display: block;
         }
 
         .lr-int-footer-section {
@@ -235,6 +251,14 @@
         @media (max-width: 576px) {
             .lr-int-footer-card {
                 flex-direction: column;
+                align-items: center;
+                text-align: center;
+                padding: 26px 22px;
+                gap: 18px;
+            }
+            .lr-int-footer-avatar.has-photo {
+                width: 108px;
+                height: 108px;
             }
         }
     </style>
@@ -419,9 +443,10 @@
                         <div id="lr-int-footer-card" class="lr-int-footer-card d-none">
                             <div class="lr-int-footer-avatar" id="lr-int-footer-avatar">I</div>
                             <div style="flex:1; min-width:0;">
-                                <span style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.9px; color:var(--accent-orange,#f97316); display:block; margin-bottom:4px;">About the Interviewee</span>
-                                <h4 id="lr-int-footer-name" class="lr-int-serif" style="font-size:1.2rem; font-weight:800; color:#0a2540; margin-bottom:8px;"></h4>
-                                <p id="lr-int-footer-bio" style="font-size:0.94rem; line-height:1.75; color:#475569; margin:0;"></p>
+                                <span style="display:inline-block; font-family:'Inter', sans-serif; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1.2px; color:var(--accent-orange,#f97316); background:rgba(249,115,22,0.09); padding:4px 12px; border-radius:20px; margin-bottom:10px;">About the Interviewee</span>
+                                <h4 id="lr-int-footer-name" class="lr-int-serif" style="font-size:1.32rem; font-weight:800; color:#0a2540; margin-bottom:0;"></h4>
+                                <div style="height:1px; background:#f1f5f9; margin:12px 0 14px;"></div>
+                                <p id="lr-int-footer-bio" style="font-family:'Inter', sans-serif; font-size:0.96rem; line-height:1.85; color:#475569; margin:0;"></p>
                             </div>
                         </div>
 
@@ -658,8 +683,10 @@
         if (item.interviewee_bio && item.interviewee_bio.trim()) {
             const footerAvatar = document.getElementById('lr-int-footer-avatar');
             if (showAuthorPhoto) {
+                footerAvatar.classList.add('has-photo');
                 footerAvatar.innerHTML = `<img src="${esc(item.author_image)}" alt="${esc(interviewee)}">`;
             } else {
+                footerAvatar.classList.remove('has-photo');
                 footerAvatar.textContent = initials;
             }
             document.getElementById('lr-int-footer-name').textContent = interviewee;

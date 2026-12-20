@@ -195,13 +195,13 @@
         .lr-author-footer-card {
             display: flex;
             align-items: flex-start;
-            gap: 20px;
+            gap: 26px;
             background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 16px;
-            padding: 24px 28px;
+            border: 1px solid #e8edf5;
+            border-radius: 20px;
+            padding: 30px 32px;
             margin-top: 56px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+            box-shadow: 0 8px 30px rgba(10, 37, 64, 0.05);
             position: relative;
             overflow: hidden;
         }
@@ -213,21 +213,44 @@
             top: 0;
             bottom: 0;
             width: 4px;
-            background: linear-gradient(180deg, var(--accent-orange, #f97316), var(--accent-gold, #fbbf24));
+            background: var(--accent-orange, #f97316);
         }
 
         .lr-author-footer-avatar {
-            width: 52px;
-            height: 52px;
+            width: 72px;
+            height: 72px;
             border-radius: 50%;
-            background: linear-gradient(135deg, #0a2540, #1e3a8a);
+            background: linear-gradient(135deg, #0a2540, #163a5f);
             color: #ffffff;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-weight: 700;
-            font-size: 18px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 800;
+            font-size: 22px;
+            letter-spacing: 0.5px;
             flex-shrink: 0;
+            border: 2px solid rgba(249, 115, 22, 0.45);
+            box-shadow: 0 6px 18px rgba(10, 37, 64, 0.12);
+            overflow: hidden;
+        }
+
+        .lr-author-footer-avatar.has-photo {
+            width: 116px;
+            height: 116px;
+            border: 4px solid #ffffff;
+            outline: 2px solid rgba(249, 115, 22, 0.45);
+            box-shadow: 0 10px 26px rgba(10, 37, 64, 0.15);
+            background: #f1f5f9;
+        }
+
+        .lr-author-footer-avatar img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            object-position: center top;
+            display: block;
         }
 
         .lr-author-footer-body {
@@ -236,27 +259,53 @@
         }
 
         .lr-author-footer-eyebrow {
+            display: inline-block;
+            font-family: 'Inter', sans-serif;
             font-size: 11px;
             font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.8px;
+            letter-spacing: 1.2px;
             color: var(--accent-orange, #f97316);
-            display: block;
-            margin-bottom: 4px;
+            background: rgba(249, 115, 22, 0.09);
+            padding: 4px 12px;
+            border-radius: 20px;
+            margin-bottom: 10px;
         }
 
         .lr-author-footer-name {
-            font-size: 1.15rem;
-            font-weight: 700;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.32rem;
+            font-weight: 800;
             color: #0a2540;
-            margin-bottom: 8px;
+            margin-bottom: 0;
+        }
+
+        .lr-author-footer-divider {
+            height: 1px;
+            background: #f1f5f9;
+            margin: 12px 0 14px;
         }
 
         .lr-author-footer-desc {
-            font-size: 14.5px;
-            line-height: 1.7;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.96rem;
+            line-height: 1.85;
             color: #475569;
             margin: 0;
+        }
+
+        @media (max-width: 576px) {
+            .lr-author-footer-card {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+                padding: 26px 22px;
+                gap: 18px;
+            }
+            .lr-author-footer-avatar.has-photo {
+                width: 108px;
+                height: 108px;
+            }
         }
 
         .lr-work-hero-meta {
@@ -568,6 +617,7 @@
                             <div class="lr-author-footer-body">
                                 <span class="lr-author-footer-eyebrow">About the Author</span>
                                 <h4 class="lr-author-footer-name" id="lr-footer-author-name"></h4>
+                                <div class="lr-author-footer-divider"></div>
                                 <p class="lr-author-footer-desc" id="lr-footer-author-desc"></p>
                             </div>
                         </div>
@@ -854,8 +904,10 @@
         if (bio && footerCard && !isAnonymous) {
             const footerAvatar = document.getElementById('lr-footer-avatar');
             if (meta.authorDisplay === 'photo' && meta.authorImage) {
-                footerAvatar.innerHTML = `<img src="${esc(meta.authorImage)}" alt="${esc(authorName)}" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">`;
+                footerAvatar.classList.add('has-photo');
+                footerAvatar.innerHTML = `<img src="${esc(meta.authorImage)}" alt="${esc(authorName)}">`;
             } else {
+                footerAvatar.classList.remove('has-photo');
                 footerAvatar.textContent = initials;
             }
             document.getElementById('lr-footer-author-name').textContent = authorName;
