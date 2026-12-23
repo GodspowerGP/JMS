@@ -24,7 +24,7 @@ let lrEditingId   = null;   // null = creating new, UUID = editing
 let allLRWorks    = [];
 let lrQuillEditor = null;   // Quill instance for Literary Magazine
 
-const GENRE_LABELS = { poetry: 'Poetry', fiction: 'Fiction', nonfiction: 'Non-Fiction' };
+const GENRE_LABELS = { poetry: 'Poetry', fiction: 'Fiction', nonfiction: 'Nonfiction' };
 const GENRE_ICONS  = { poetry: 'fas fa-feather-alt', fiction: 'fas fa-book', nonfiction: 'fas fa-file-alt' };
 const LR_STORAGE_BUCKET = 'blog-images';
 

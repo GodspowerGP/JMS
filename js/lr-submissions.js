@@ -154,7 +154,7 @@ async function handleLRSubmit(e) {
 
     // Human-readable labels
     const TYPE_LABELS  = { jms: 'JMS Contributor', other_school: 'Contributor from Peer School', individual: 'Independent / Individual Writer' };
-    const GENRE_LABELS = { poetry: 'Poetry', fiction: 'Fiction', nonfiction: 'Non-Fiction' };
+    const GENRE_LABELS = { poetry: 'Poetry', fiction: 'Fiction', nonfiction: 'Nonfiction' };
     const typeLabel    = TYPE_LABELS[submitterType]  || submitterType;
     const genreLabel   = GENRE_LABELS[genre] || genre;
 

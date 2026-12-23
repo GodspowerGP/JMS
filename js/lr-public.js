@@ -49,7 +49,7 @@ const LR_GENRE_CONFIG = {
         ],
     },
     nonfiction: {
-        label:    'Non-Fiction',
+        label:    'Nonfiction',
         icon:     'fas fa-file-alt',
         readBtn:  'Read Essay',
         tagClass: 'nonfiction',
