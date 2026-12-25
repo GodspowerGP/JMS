@@ -24,7 +24,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="css/style.css?v=2">
+    <link rel="stylesheet" href="css/style.css?v=5">
 
     <!-- SEO & Social Preview Tags -->
     <meta name="robots" content="index, follow">
@@ -168,6 +168,17 @@
         <!-- ═══ FICTION SECTION ═══ -->
         <section class="lr-section">
             <div class="container">
+                <div class="lr-int-controls-card">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                        <div class="lr-int-search-wrap">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="lr-works-search" class="lr-int-search-input"
+                                placeholder="Search fiction by title, author, or keyword…">
+                        </div>
+                        <span id="lr-works-count-label" class="text-muted" style="font-size:0.84rem; font-weight:600;"></span>
+                    </div>
+                </div>
+
                 <div id="lr-works-grid" class="row g-4">
                     <!-- Works loaded dynamically by lr-public.js -->
                 </div>

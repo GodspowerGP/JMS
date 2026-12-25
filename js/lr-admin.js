@@ -20,9 +20,14 @@
 /* ═══════════════════════════════════════════════════════════════════════════
    STATE
 ═══════════════════════════════════════════════════════════════════════════ */
-let lrEditingId   = null;   // null = creating new, UUID = editing
-let allLRWorks    = [];
-let lrQuillEditor = null;   // Quill instance for Literary Magazine
+let lrEditingId     = null;   // null = creating new, UUID = editing
+let allLRWorks      = [];
+let lrQuillEditor   = null;   // Quill instance for Literary Magazine
+let lrAdminOffset   = 0;
+let lrAdminTotal    = 0;
+let lrAdminSeq      = 0;
+const LR_ADMIN_PAGE_SIZE    = 25;
+const LR_ADMIN_LIST_COLUMNS = 'id, title, genre, author_name, author_info, status, featured, published_at, created_at';
 
 const GENRE_LABELS = { poetry: 'Poetry', fiction: 'Fiction', nonfiction: 'Nonfiction' };
 const GENRE_ICONS  = { poetry: 'fas fa-feather-alt', fiction: 'fas fa-book', nonfiction: 'fas fa-file-alt' };
@@ -186,27 +191,67 @@ function animateLRCount(id, target) {
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   LOAD WORKS LIST
+   LOAD WORKS LIST (SERVER-SIDE SEARCH & PAGINATION)
 ═══════════════════════════════════════════════════════════════════════════ */
-async function loadLRWorks() {
-    const list = document.getElementById('lr-works-list');
+async function loadLRWorks(reset = true) {
+    const list        = document.getElementById('lr-works-list');
+    const loadMoreBtn = document.getElementById('lr-works-load-more-btn');
+    const totalLabel  = document.getElementById('lr-works-total-label');
     if (!list) return;
 
-    list.innerHTML = `<div class="empty-state"><i class="fas fa-spinner fa-spin"></i><p>Loading works…</p></div>`;
+    const seq = ++lrAdminSeq;
+
+    if (reset) {
+        lrAdminOffset = 0;
+        allLRWorks = [];
+        list.innerHTML = `<div class="empty-state"><i class="fas fa-spinner fa-spin"></i><p>Loading works…</p></div>`;
+    }
 
     try {
-        const { data: works, error } = await supabaseClient
-            .from('lr_works')
-            .select('*')
-            .order('created_at', { ascending: false })
-            .limit(100);
+        const rawQ   = (document.getElementById('lr-works-search')?.value || '').trim();
+        const safeQ  = rawQ.replace(/[,()*%]/g, ' ').replace(/\s+/g, ' ').trim();
+        const genre  = document.getElementById('lr-works-genre-filter')?.value || 'all';
 
+        let query = supabaseClient
+            .from('lr_works')
+            .select(LR_ADMIN_LIST_COLUMNS, { count: 'exact' });
+
+        if (genre !== 'all') {
+            query = query.eq('genre', genre);
+        }
+        if (safeQ) {
+            query = query.or(`title.ilike.%${safeQ}%,author_name.ilike.%${safeQ}%,author_info.ilike.%${safeQ}%`);
+        }
+
+        query = query
+            .order('created_at', { ascending: false })
+            .range(lrAdminOffset, lrAdminOffset + LR_ADMIN_PAGE_SIZE - 1);
+
+        const { data: works, count, error } = await query;
         if (error) throw error;
-        allLRWorks = works || [];
+        if (seq !== lrAdminSeq) return;
+
+        const batch = works || [];
+        allLRWorks = reset ? batch : [...allLRWorks, ...batch];
+        lrAdminTotal = typeof count === 'number' ? count : allLRWorks.length;
+        lrAdminOffset += batch.length;
+
+        if (totalLabel) {
+            totalLabel.textContent = `${lrAdminTotal.toLocaleString()} ${lrAdminTotal === 1 ? 'work' : 'works'}`;
+        }
+
         renderLRList(allLRWorks);
+
+        if (loadMoreBtn) {
+            const hasMore = batch.length === LR_ADMIN_PAGE_SIZE && lrAdminOffset < lrAdminTotal;
+            loadMoreBtn.classList.toggle('d-none', !hasMore);
+        }
     } catch (err) {
+        if (seq !== lrAdminSeq) return;
         console.error('[LR Admin] Load error:', err);
-        list.innerHTML = `<div class="empty-state"><i class="fas fa-exclamation-circle"></i><p>Failed to load works.</p></div>`;
+        if (reset) {
+            list.innerHTML = `<div class="empty-state"><i class="fas fa-exclamation-circle"></i><p>Failed to load works.</p></div>`;
+        }
     }
 }
 
@@ -387,19 +432,17 @@ function bindLREvents() {
         });
     }
 
-    // Search
+    // Server-side Search, Genre Filter & Load More
     const searchInput = document.getElementById('lr-works-search');
     if (searchInput) {
-        searchInput.addEventListener('input', (e) => {
-            const q = e.target.value.toLowerCase();
-            const filtered = allLRWorks.filter(w =>
-                w.title.toLowerCase().includes(q) ||
-                (w.author_name || '').toLowerCase().includes(q) ||
-                (w.genre || '').toLowerCase().includes(q)
-            );
-            renderLRList(filtered);
+        let timer = null;
+        searchInput.addEventListener('input', () => {
+            clearTimeout(timer);
+            timer = setTimeout(() => loadLRWorks(true), 300);
         });
     }
+    document.getElementById('lr-works-genre-filter')?.addEventListener('change', () => loadLRWorks(true));
+    document.getElementById('lr-works-load-more-btn')?.addEventListener('click', () => loadLRWorks(false));
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════

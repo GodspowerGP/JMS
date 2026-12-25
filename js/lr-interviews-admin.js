@@ -17,6 +17,11 @@
 let intEditingId       = null;
 let allInterviewsAdmin = [];
 let intQuillEditor     = null;
+let intAdminOffset     = 0;
+let intAdminTotal      = 0;
+let intAdminSeq        = 0;
+const INT_ADMIN_PAGE_SIZE    = 25;
+const INT_ADMIN_LIST_COLUMNS = 'id, title, interviewee_name, interviewer_name, series, interview_number, interview_date, cover_image, cover_display, author_image, author_display, status, featured, published_at, created_at';
 
 const INT_STORAGE_BUCKET = 'blog-images';
 
@@ -148,48 +153,70 @@ function animateIntCount(id, target) {
     }, 40);
 }
 
-async function loadInterviewsAdmin() {
-    const list = document.getElementById('int-list');
+async function loadInterviewsAdmin(reset = true) {
+    const list        = document.getElementById('int-list');
+    const loadMoreBtn = document.getElementById('int-load-more-btn');
+    const totalLabel  = document.getElementById('int-total-label');
     if (!list) return;
 
-    list.innerHTML = `<div class="empty-state"><i class="fas fa-spinner fa-spin"></i><p>Loading interviews…</p></div>`;
+    const seq = ++intAdminSeq;
+
+    if (reset) {
+        intAdminOffset = 0;
+        allInterviewsAdmin = [];
+        list.innerHTML = `<div class="empty-state"><i class="fas fa-spinner fa-spin"></i><p>Loading interviews…</p></div>`;
+    }
 
     try {
-        const { data, error } = await supabaseClient
-            .from('lr_interviews')
-            .select('*')
-            .order('created_at', { ascending: false })
-            .limit(100);
+        const rawQ   = (document.getElementById('int-search')?.value || '').trim();
+        const safeQ  = rawQ.replace(/[,()*%]/g, ' ').replace(/\s+/g, ' ').trim();
+        const series = document.getElementById('int-filter-series')?.value || 'all';
 
+        let query = supabaseClient
+            .from('lr_interviews')
+            .select(INT_ADMIN_LIST_COLUMNS, { count: 'exact' });
+
+        if (series !== 'all') {
+            query = query.eq('series', series);
+        }
+        if (safeQ) {
+            query = query.or(`interviewee_name.ilike.%${safeQ}%,title.ilike.%${safeQ}%,interviewer_name.ilike.%${safeQ}%,series.ilike.%${safeQ}%`);
+        }
+
+        query = query
+            .order('created_at', { ascending: false })
+            .range(intAdminOffset, intAdminOffset + INT_ADMIN_PAGE_SIZE - 1);
+
+        const { data, count, error } = await query;
         if (error) throw error;
+        if (seq !== intAdminSeq) return;
 
         hideSetupBanner();
-        allInterviewsAdmin = data || [];
-        renderInterviewsAdminList(filterInterviewsAdminData());
+        const batch = data || [];
+        allInterviewsAdmin = reset ? batch : [...allInterviewsAdmin, ...batch];
+        intAdminTotal = typeof count === 'number' ? count : allInterviewsAdmin.length;
+        intAdminOffset += batch.length;
+
+        if (totalLabel) {
+            totalLabel.textContent = `${intAdminTotal.toLocaleString()} ${intAdminTotal === 1 ? 'interview' : 'interviews'}`;
+        }
+
+        renderInterviewsAdminList(allInterviewsAdmin);
+
+        if (loadMoreBtn) {
+            const hasMore = batch.length === INT_ADMIN_PAGE_SIZE && intAdminOffset < intAdminTotal;
+            loadMoreBtn.classList.toggle('d-none', !hasMore);
+        }
     } catch (err) {
+        if (seq !== intAdminSeq) return;
         if (isMissingTableError(err)) {
             showSetupBanner();
             list.innerHTML = `<div class="empty-state"><i class="fas fa-database"></i><p>Run the one-time Interviews SQL setup script above to enable interview storage.</p></div>`;
-        } else {
+        } else if (reset) {
             list.innerHTML = `<div class="empty-state"><i class="fas fa-exclamation-circle"></i><p>Failed to load interviews.</p></div>`;
         }
         console.warn('[Interviews Admin] Load warning:', err.message);
     }
-}
-
-function filterInterviewsAdminData() {
-    const q      = (document.getElementById('int-search')?.value || '').trim().toLowerCase();
-    const series = document.getElementById('int-filter-series')?.value || 'all';
-
-    return allInterviewsAdmin.filter(item => {
-        const matchSeries = series === 'all' || item.series === series;
-        if (!matchSeries) return false;
-        if (!q) return true;
-        return (item.interviewee_name || '').toLowerCase().includes(q) ||
-               (item.title || '').toLowerCase().includes(q) ||
-               (item.interviewer_name || '').toLowerCase().includes(q) ||
-               (item.series || '').toLowerCase().includes(q);
-    });
 }
 
 function renderInterviewsAdminList(items) {
@@ -374,13 +401,17 @@ function bindInterviewsEvents() {
         });
     }
 
-    // Search & series filter
-    document.getElementById('int-search')?.addEventListener('input', () => {
-        renderInterviewsAdminList(filterInterviewsAdminData());
-    });
-    document.getElementById('int-filter-series')?.addEventListener('change', () => {
-        renderInterviewsAdminList(filterInterviewsAdminData());
-    });
+    // Server-side search, series filter & load more
+    const intSearch = document.getElementById('int-search');
+    if (intSearch) {
+        let timer = null;
+        intSearch.addEventListener('input', () => {
+            clearTimeout(timer);
+            timer = setTimeout(() => loadInterviewsAdmin(true), 300);
+        });
+    }
+    document.getElementById('int-filter-series')?.addEventListener('change', () => loadInterviewsAdmin(true));
+    document.getElementById('int-load-more-btn')?.addEventListener('click', () => loadInterviewsAdmin(false));
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════

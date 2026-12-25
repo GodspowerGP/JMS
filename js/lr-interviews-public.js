@@ -4,28 +4,37 @@
  *  Jewel Literary Magazine (JMS Website)
  * ═══════════════════════════════════════════════
  *
- *  Loads published interviews from Supabase `lr_interviews` and renders:
+ *  Loads published interviews from Supabase `lr_interviews` using
+ *  lightweight metadata columns, server-side search, series filters,
+ *  and range pagination for thousands of interviews:
  *  - Featured Interview Spotlight
  *  - Series Filter (The Art of Fiction, Poetry, Nonfiction, etc.)
- *  - Live Search (interviewee, interviewer, series, topic)
+ *  - Server-side Live Search (interviewee, interviewer, series, topic)
  *  - Latest Grid view & Paris Review-style A-Z Alphabetical Index
  */
 
 'use strict';
 
-const INTERVIEWS_PER_PAGE = 9;
+const INT_CARD_COLUMNS = 'id, title, interviewee_name, interviewer_name, series, interview_number, issue_label, interview_date, introduction, pull_quote, cover_image, cover_display, author_image, author_display, featured, status, published_at, created_at';
+const INTERVIEWS_PAGE_LATEST = 9;
+const INTERVIEWS_PAGE_AZ     = 30;
 
-let allPublishedInterviews = [];
-let filteredInterviews     = [];
-let activeSeriesFilter     = 'all';
-let activeSearchQuery      = '';
-let activeViewMode         = 'latest'; // 'latest' | 'az'
-let activeAlphaLetter      = 'all';
-let visibleCount           = INTERVIEWS_PER_PAGE;
+let loadedInterviews   = [];
+let intOffset          = 0;
+let intTotalCount      = 0;
+let intAllLoaded       = false;
+let activeSeriesFilter = 'all';
+let activeSearchQuery  = '';
+let activeViewMode     = 'latest'; // 'latest' | 'az'
+let activeAlphaLetter  = 'all';
+let intQuerySeq        = 0;
 
 document.addEventListener('DOMContentLoaded', async () => {
     bindInterviewArchiveControls();
-    await loadPublicInterviews();
+    await Promise.allSettled([
+        loadFeaturedInterview(),
+        loadPublicInterviews(true)
+    ]);
 });
 
 function bindInterviewArchiveControls() {
@@ -38,18 +47,20 @@ function bindInterviewArchiveControls() {
             pillsWrap.querySelectorAll('.lr-int-filter-pill').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
             activeSeriesFilter = btn.dataset.series || 'all';
-            visibleCount = INTERVIEWS_PER_PAGE;
-            applyInterviewFilters();
+            loadPublicInterviews(true);
         });
     }
 
-    // Search input
+    // Search input (debounced server-side query)
     const searchInput = document.getElementById('lr-int-search');
     if (searchInput) {
+        let timer = null;
         searchInput.addEventListener('input', (e) => {
-            activeSearchQuery = (e.target.value || '').trim().toLowerCase();
-            visibleCount = INTERVIEWS_PER_PAGE;
-            applyInterviewFilters();
+            clearTimeout(timer);
+            timer = setTimeout(() => {
+                activeSearchQuery = (e.target.value || '').trim();
+                loadPublicInterviews(true);
+            }, 300);
         });
     }
 
@@ -59,73 +70,157 @@ function bindInterviewArchiveControls() {
     [viewLatestBtn, viewAzBtn].forEach(btn => {
         if (!btn) return;
         btn.addEventListener('click', () => {
-            activeViewMode = btn.dataset.view || 'latest';
+            const nextMode = btn.dataset.view || 'latest';
+            if (nextMode === activeViewMode) return;
+            activeViewMode = nextMode;
             activeAlphaLetter = 'all';
             viewLatestBtn?.classList.toggle('active', activeViewMode === 'latest');
             viewAzBtn?.classList.toggle('active', activeViewMode === 'az');
-            renderInterviewsView();
+            loadPublicInterviews(true);
         });
     });
 
     // Load more button
     const loadMoreBtn = document.getElementById('lr-int-load-more-btn');
     if (loadMoreBtn) {
-        loadMoreBtn.addEventListener('click', () => {
-            visibleCount += INTERVIEWS_PER_PAGE;
-            renderInterviewsView();
-        });
+        loadMoreBtn.addEventListener('click', () => loadPublicInterviews(false));
     }
 }
 
-async function loadPublicInterviews() {
-    const featuredEl  = document.getElementById('lr-interview-featured');
-    const containerEl = document.getElementById('lr-interviews-container');
+async function loadFeaturedInterview() {
+    const featuredEl = document.getElementById('lr-interview-featured');
+    if (!featuredEl) return;
 
-    if (containerEl) {
+    try {
+        let { data, error } = await supabaseClient
+            .from('lr_interviews')
+            .select(INT_CARD_COLUMNS)
+            .eq('status', 'published')
+            .eq('featured', true)
+            .order('published_at', { ascending: false, nullsFirst: false })
+            .limit(1);
+
+        if (error) throw error;
+
+        if (!data || !data.length) {
+            const fallback = await supabaseClient
+                .from('lr_interviews')
+                .select(INT_CARD_COLUMNS)
+                .eq('status', 'published')
+                .order('published_at', { ascending: false, nullsFirst: false })
+                .order('created_at', { ascending: false })
+                .limit(1);
+            if (fallback.error) throw fallback.error;
+            data = fallback.data || [];
+        }
+
+        renderFeaturedSpotlight(featuredEl, data);
+    } catch (err) {
+        console.warn('[LR Interviews] Featured warning:', err.message);
+        featuredEl.innerHTML = renderFeaturedInterviewEmpty();
+    }
+}
+
+async function loadPublicInterviews(reset = false) {
+    const containerEl = document.getElementById('lr-interviews-container');
+    const alphaBar    = document.getElementById('lr-int-alpha-bar');
+    const loadMoreBtn = document.getElementById('lr-int-load-more-btn');
+    if (!containerEl) return;
+
+    const seq = ++intQuerySeq;
+    const pageSize = activeViewMode === 'az' ? INTERVIEWS_PAGE_AZ : INTERVIEWS_PAGE_LATEST;
+
+    if (reset) {
+        intOffset = 0;
+        intAllLoaded = false;
+        loadedInterviews = [];
         containerEl.innerHTML = renderInterviewSkeletons(3);
     }
 
     try {
-        const { data, error } = await supabaseClient
+        let query = supabaseClient
             .from('lr_interviews')
-            .select('*')
-            .eq('status', 'published')
-            .order('published_at', { ascending: false, nullsFirst: false })
-            .order('created_at', { ascending: false });
+            .select(INT_CARD_COLUMNS, { count: 'exact' })
+            .eq('status', 'published');
 
+        if (activeSeriesFilter && activeSeriesFilter !== 'all') {
+            query = query.eq('series', activeSeriesFilter);
+        }
+
+        const safeSearch = sanitizeIntSearch(activeSearchQuery);
+        if (safeSearch) {
+            query = query.or(
+                `interviewee_name.ilike.%${safeSearch}%,title.ilike.%${safeSearch}%,interviewer_name.ilike.%${safeSearch}%,series.ilike.%${safeSearch}%,issue_label.ilike.%${safeSearch}%,pull_quote.ilike.%${safeSearch}%`
+            );
+        }
+
+        if (activeViewMode === 'az' && activeAlphaLetter !== 'all') {
+            const L = activeAlphaLetter;
+            query = query.or(`interviewee_name.ilike.${L}%,interviewee_name.ilike.% ${L}%`);
+        }
+
+        if (activeViewMode === 'az') {
+            query = query.order('interviewee_name', { ascending: true });
+        } else {
+            query = query
+                .order('published_at', { ascending: false, nullsFirst: false })
+                .order('created_at', { ascending: false });
+        }
+
+        query = query.range(intOffset, intOffset + pageSize - 1);
+
+        const { data, count, error } = await query;
         if (error) throw error;
-        allPublishedInterviews = data || [];
+        if (seq !== intQuerySeq) return;
+
+        const batch = data || [];
+        loadedInterviews = reset ? batch : [...loadedInterviews, ...batch];
+        intTotalCount = typeof count === 'number' ? count : loadedInterviews.length;
+        intOffset += batch.length;
+        intAllLoaded = batch.length < pageSize || intOffset >= intTotalCount;
+
+        updateCountLabel(intTotalCount);
+
+        if (!loadedInterviews.length) {
+            if (alphaBar) {
+                if (activeViewMode === 'az') {
+                    renderAlphaJumpBar(alphaBar);
+                } else {
+                    alphaBar.classList.add('d-none');
+                }
+            }
+            if (loadMoreBtn) loadMoreBtn.style.display = 'none';
+            containerEl.innerHTML = renderEmptyInterviewsState(
+                activeSeriesFilter !== 'all' || !!safeSearch || (activeViewMode === 'az' && activeAlphaLetter !== 'all')
+            );
+            return;
+        }
+
+        if (activeViewMode === 'az') {
+            renderAlphaJumpBar(alphaBar);
+            renderAlphabeticalDirectory(containerEl, loadedInterviews);
+        } else {
+            if (alphaBar) alphaBar.classList.add('d-none');
+            const cardsHtml = batch.map(item => renderInterviewCard(item)).join('');
+            if (reset) {
+                containerEl.innerHTML = cardsHtml;
+            } else {
+                containerEl.insertAdjacentHTML('beforeend', cardsHtml);
+            }
+        }
+
+        if (loadMoreBtn) {
+            loadMoreBtn.style.display = intAllLoaded ? 'none' : 'inline-flex';
+        }
     } catch (err) {
+        if (seq !== intQuerySeq) return;
         console.warn('[LR Interviews] Load warning:', err.message);
-        allPublishedInterviews = [];
+        updateCountLabel(0);
+        if (loadMoreBtn) loadMoreBtn.style.display = 'none';
+        if (reset) {
+            containerEl.innerHTML = renderEmptyInterviewsState(false);
+        }
     }
-
-    renderFeaturedSpotlight(featuredEl, allPublishedInterviews);
-    applyInterviewFilters();
-}
-
-function applyInterviewFilters() {
-    filteredInterviews = allPublishedInterviews.filter(item => {
-        const matchesSeries = activeSeriesFilter === 'all' ||
-            (item.series || '').toLowerCase() === activeSeriesFilter.toLowerCase();
-
-        if (!matchesSeries) return false;
-        if (!activeSearchQuery) return true;
-
-        const haystack = [
-            item.interviewee_name,
-            item.title,
-            item.interviewer_name,
-            item.series,
-            item.issue_label,
-            item.introduction,
-            item.pull_quote
-        ].filter(Boolean).join(' ').toLowerCase();
-
-        return haystack.includes(activeSearchQuery);
-    });
-
-    renderInterviewsView();
 }
 
 function getInterviewCoverUrl(item) {
@@ -148,11 +243,11 @@ function renderFeaturedSpotlight(container, interviews) {
         return;
     }
 
-    const featured    = interviews.find(i => i.featured) || interviews[0];
+    const featured    = interviews[0];
     const interviewee = featured.interviewee_name || featured.title || 'Featured Writer';
     const hasHeadline = featured.title && featured.title.trim().toLowerCase() !== interviewee.trim().toLowerCase();
     const seriesLabel = formatInterviewSeries(featured.series, featured.interview_number);
-    const quoteText   = featured.pull_quote || autoExcerptInt(featured.introduction || featured.transcript, 210);
+    const quoteText   = featured.pull_quote || autoExcerptInt(featured.introduction, 210);
     const dateStr     = fmtInterviewDate(featured.interview_date || featured.published_at || featured.created_at);
     const initials    = getIntInitials(interviewee);
     const coverUrl    = getInterviewCoverUrl(featured);
@@ -235,40 +330,12 @@ function renderFeaturedInterviewEmpty() {
     </div>`;
 }
 
-function renderInterviewsView() {
-    const container   = document.getElementById('lr-interviews-container');
-    const alphaBar    = document.getElementById('lr-int-alpha-bar');
-    const loadMoreBtn = document.getElementById('lr-int-load-more-btn');
-    if (!container) return;
-
-    updateCountLabel(filteredInterviews.length);
-
-    if (!filteredInterviews.length) {
-        if (alphaBar) alphaBar.classList.add('d-none');
-        if (loadMoreBtn) loadMoreBtn.style.display = 'none';
-        container.innerHTML = renderEmptyInterviewsState(activeSeriesFilter !== 'all' || activeSearchQuery !== '');
-        return;
-    }
-
-    if (activeViewMode === 'az') {
-        if (loadMoreBtn) loadMoreBtn.style.display = 'none';
-        renderAlphabeticalIndex(container, alphaBar, filteredInterviews);
-    } else {
-        if (alphaBar) alphaBar.classList.add('d-none');
-        const slice = filteredInterviews.slice(0, visibleCount);
-        container.innerHTML = slice.map(item => renderInterviewCard(item)).join('');
-        if (loadMoreBtn) {
-            loadMoreBtn.style.display = visibleCount < filteredInterviews.length ? 'inline-flex' : 'none';
-        }
-    }
-}
-
 function renderInterviewCard(item) {
     const interviewee = item.interviewee_name || item.title || 'Writer';
     const hasHeadline = item.title && item.title.trim().toLowerCase() !== interviewee.trim().toLowerCase();
     const seriesShort = item.series || 'Interview';
     const issueLine   = [item.interview_number ? `No. ${item.interview_number}` : '', item.issue_label || ''].filter(Boolean).join(' · ');
-    const excerpt     = autoExcerptInt(item.introduction || item.pull_quote || item.transcript, 145);
+    const excerpt     = autoExcerptInt(item.introduction || item.pull_quote || '', 145);
     const dateStr     = fmtInterviewDate(item.interview_date || item.published_at || item.created_at);
     const initials    = getIntInitials(interviewee);
     const coverUrl    = getInterviewCoverUrl(item);
@@ -309,7 +376,26 @@ function renderInterviewCard(item) {
     </div>`;
 }
 
-function renderAlphabeticalIndex(container, alphaBar, interviews) {
+function renderAlphaJumpBar(alphaBar) {
+    if (!alphaBar) return;
+    const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+    alphaBar.classList.remove('d-none');
+    alphaBar.innerHTML = `
+        <button type="button" class="lr-int-alpha-btn ${activeAlphaLetter === 'all' ? 'active' : ''}" data-letter="all" style="width:auto; padding:0 12px;">All</button>
+        ${alphabet.map(l => `
+            <button type="button" class="lr-int-alpha-btn ${activeAlphaLetter === l ? 'active' : ''}" data-letter="${l}">${l}</button>
+        `).join('')}
+    `;
+
+    alphaBar.querySelectorAll('.lr-int-alpha-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            activeAlphaLetter = btn.dataset.letter || 'all';
+            loadPublicInterviews(true);
+        });
+    });
+}
+
+function renderAlphabeticalDirectory(container, interviews) {
     const sorted = [...interviews].sort((a, b) => {
         const keyA = getSortKey(a.interviewee_name || a.title || '');
         const keyB = getSortKey(b.interviewee_name || b.title || '');
@@ -325,32 +411,9 @@ function renderAlphabeticalIndex(container, alphaBar, interviews) {
         groups[bucket].push(item);
     });
 
-    const availableLetters = Object.keys(groups).sort();
+    const letters = Object.keys(groups).sort();
 
-    if (alphaBar) {
-        const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
-        alphaBar.classList.remove('d-none');
-        alphaBar.innerHTML = `
-            <button type="button" class="lr-int-alpha-btn ${activeAlphaLetter === 'all' ? 'active' : ''}" data-letter="all" style="width:auto; padding:0 12px;">All</button>
-            ${alphabet.map(l => `
-                <button type="button" class="lr-int-alpha-btn ${activeAlphaLetter === l ? 'active' : ''}"
-                    data-letter="${l}" ${groups[l] ? '' : 'disabled'}>${l}</button>
-            `).join('')}
-        `;
-
-        alphaBar.querySelectorAll('.lr-int-alpha-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                activeAlphaLetter = btn.dataset.letter || 'all';
-                renderAlphabeticalIndex(container, alphaBar, interviews);
-            });
-        });
-    }
-
-    const lettersToShow = activeAlphaLetter === 'all'
-        ? availableLetters
-        : availableLetters.filter(l => l === activeAlphaLetter);
-
-    const html = lettersToShow.map(letter => {
+    container.innerHTML = letters.map(letter => {
         const rows = groups[letter].map(item => {
             const name = item.interviewee_name || item.title || 'Writer';
             const seriesInfo = formatInterviewSeries(item.series, item.interview_number);
@@ -378,8 +441,6 @@ function renderAlphabeticalIndex(container, alphaBar, interviews) {
             </div>
         </div>`;
     }).join('');
-
-    container.innerHTML = html;
 }
 
 function getSortKey(name) {
@@ -398,7 +459,12 @@ function formatInterviewSeries(series, num) {
 function updateCountLabel(count) {
     const el = document.getElementById('lr-int-count-label');
     if (!el) return;
-    el.textContent = count === 1 ? '1 interview' : `${count} interviews`;
+    el.textContent = count === 1 ? '1 interview' : `${count.toLocaleString()} interviews`;
+}
+
+function sanitizeIntSearch(str) {
+    if (!str) return '';
+    return String(str).replace(/[,()*%]/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
 function autoExcerptInt(text, maxLen) {
@@ -439,9 +505,8 @@ function renderInterviewSkeletons(count) {
     return Array.from({ length: count }, () => `
     <div class="col-lg-4 col-md-6">
         <div class="lr-int-card" style="pointer-events:none;">
-            <div class="lr-int-card-media" style="background:#e2e8f0;"></div>
             <div class="lr-int-card-body">
-                <div style="height:11px;background:#e2e8f0;border-radius:6px;width:45%;margin-bottom:10px;"></div>
+                <div style="height:18px;background:#e2e8f0;border-radius:20px;width:120px;margin-bottom:14px;"></div>
                 <div style="height:22px;background:#e2e8f0;border-radius:6px;width:75%;margin-bottom:14px;"></div>
                 <div style="height:11px;background:#e2e8f0;border-radius:6px;width:100%;margin-bottom:7px;"></div>
                 <div style="height:11px;background:#e2e8f0;border-radius:6px;width:65%;"></div>

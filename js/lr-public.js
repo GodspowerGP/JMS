@@ -1,17 +1,18 @@
 /**
  * ═══════════════════════════════════════════════
- *  LR-PUBLIC.JS — Literary Review Public Pages
+ *  LR-PUBLIC.JS — Literary Magazine Public Pages
  *  JMS Website
  * ═══════════════════════════════════════════════
  *
- *  Dynamically loads published literary works from
- *  Supabase and renders them on all public LR pages.
+ *  Dynamically loads published literary works from Supabase
+ *  using lightweight column selection, server-side search,
+ *  genre filtering, and range pagination.
  *
  *  Used by:
- *  - literary-review.html   (All Works hub — featured spotlight + grid)
- *  - lr-poetry.html         (Poetry grid)
- *  - lr-fiction.html        (Fiction grid)
- *  - lr-nonfiction.html     (Non-Fiction grid)
+ *  - literary-review.html   (Archive hub — featured spotlight + filterable grid)
+ *  - lr-poetry.html         (Poetry grid + search)
+ *  - lr-fiction.html        (Fiction grid + search)
+ *  - lr-nonfiction.html     (Nonfiction grid + search)
  *
  *  Each page sets: window.LR_GENRE_FILTER before this script loads.
  *    null  → all genres (hub page)
@@ -21,8 +22,10 @@
 'use strict';
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   GENRE CONFIGURATION
+   GENRE CONFIGURATION & LIGHTWEIGHT COLUMN PROJECTION
 ═══════════════════════════════════════════════════════════════════════════ */
+const LR_CARD_COLUMNS = 'id, title, genre, author_name, author_info, excerpt, published_at, featured, status';
+
 const LR_GENRE_CONFIG = {
     poetry: {
         label:    'Poetry',
@@ -131,10 +134,16 @@ function getLRInitials(name) {
 /* ═══════════════════════════════════════════════════════════════════════════
    GLOBAL STATE & CONSTANTS
    ═══════════════════════════════════════════════════════════════════════════ */
-const WORKS_PER_LOAD = 6;
-let lrOffset         = 0;
-let lrAllLoaded      = false;
-let lrActiveGenre    = null;
+let lrOffset          = 0;
+let lrAllLoaded       = false;
+let lrActiveGenre     = null;  // fixed genre from page (poetry/fiction/nonfiction) or null on hub
+let lrSelectedGenre   = 'all'; // interactive genre pill on hub
+let lrSearchQuery     = '';
+let lrQuerySeq        = 0;
+
+function getPageSize() {
+    return lrActiveGenre ? 6 : 9;
+}
 
 /* ═══════════════════════════════════════════════════════════════════════════
    ENTRY POINT
@@ -148,6 +157,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const tasks = [];
     if (featuredContainer) tasks.push(loadFeaturedWork(featuredContainer));
     if (worksGrid) {
+        bindWorkControls();
         bindLoadMore();
         tasks.push(loadWorksGrid(true));
     }
@@ -157,6 +167,34 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 });
 
+function bindWorkControls() {
+    // Hub genre filter pills
+    const pillsWrap = document.getElementById('lr-works-genre-pills');
+    if (pillsWrap) {
+        pillsWrap.addEventListener('click', (e) => {
+            const btn = e.target.closest('.lr-int-filter-pill');
+            if (!btn) return;
+            pillsWrap.querySelectorAll('.lr-int-filter-pill').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            lrSelectedGenre = btn.dataset.genre || 'all';
+            loadWorksGrid(true);
+        });
+    }
+
+    // Search input (debounced server-side query)
+    const searchInput = document.getElementById('lr-works-search');
+    if (searchInput) {
+        let timer = null;
+        searchInput.addEventListener('input', (e) => {
+            clearTimeout(timer);
+            timer = setTimeout(() => {
+                lrSearchQuery = (e.target.value || '').trim();
+                loadWorksGrid(true);
+            }, 300);
+        });
+    }
+}
+
 /* ═══════════════════════════════════════════════════════════════════════════
    FEATURED SPOTLIGHT  (hub page only)
 ═══════════════════════════════════════════════════════════════════════════ */
@@ -164,10 +202,11 @@ async function loadFeaturedWork(container) {
     try {
         const { data: works, error } = await supabaseClient
             .from('lr_works')
-            .select('*')
+            .select(LR_CARD_COLUMNS)
             .eq('status', 'published')
             .eq('featured', true)
-            .order('published_at', { ascending: false });
+            .order('published_at', { ascending: false })
+            .limit(6);
 
         if (error) throw error;
 
@@ -186,8 +225,6 @@ async function loadFeaturedWork(container) {
 }
 
 function renderMultipleFeaturedCards(works) {
-    // If 2 works, use 2-col (col-lg-6 col-12). If 3 works, use 3-col (col-lg-4 col-md-6 col-12).
-    // If 4 works, use 2x2 (col-lg-6 col-md-6 col-12). If more, responsive columns.
     const colClass = works.length === 2
         ? 'col-lg-6 col-12'
         : (works.length % 3 === 0 ? 'col-lg-4 col-md-6 col-12' : 'col-lg-6 col-md-6 col-12');
@@ -195,7 +232,7 @@ function renderMultipleFeaturedCards(works) {
     const cardsHtml = works.map((work) => {
         const meta       = parseLRWorkMeta(work);
         const cfg        = LR_GENRE_CONFIG[work.genre] || LR_GENRE_CONFIG.poetry;
-        const excerpt    = cleanExcerptText(work.excerpt) || autoExcerpt(work.body, 170);
+        const excerpt    = cleanExcerptText(work.excerpt) || '';
         const date       = fmtDate(work.published_at);
         const authorName = meta.displayName;
         const initials   = meta.isAnonymous ? 'A' : getLRInitials(authorName);
@@ -231,7 +268,7 @@ function renderMultipleFeaturedCards(works) {
                         <a href="lr-work.html?id=${work.id}" class="text-white text-decoration-none">${escLR(work.title)}</a>
                     </h3>
                     <p class="font-serif fst-italic mb-4" style="color: rgba(255,255,255,0.78); font-size: 0.95rem; line-height: 1.65; flex-grow: 1;">
-                        &ldquo;${escLR(excerpt)}&hellip;&rdquo;
+                        ${excerpt ? `&ldquo;${escLR(excerpt)}&rdquo;` : ''}
                     </p>
                     <div>
                         <a href="lr-work.html?id=${work.id}" class="featured-btn text-decoration-none" style="padding: 10px 22px; font-size: 0.88rem; display: inline-flex; align-items: center; gap: 8px;">
@@ -252,7 +289,7 @@ function renderMultipleFeaturedCards(works) {
 function renderFeaturedCard(work) {
     const meta       = parseLRWorkMeta(work);
     const cfg        = LR_GENRE_CONFIG[work.genre] || LR_GENRE_CONFIG.poetry;
-    const excerpt    = cleanExcerptText(work.excerpt) || autoExcerpt(work.body, 220);
+    const excerpt    = cleanExcerptText(work.excerpt) || '';
     const date       = fmtDate(work.published_at);
     const authorName = meta.displayName;
     const initials   = meta.isAnonymous ? 'A' : getLRInitials(authorName);
@@ -293,7 +330,7 @@ function renderFeaturedCard(work) {
                         <span class="d-inline-flex align-items-center">${avatarHtml} ${escLR(authorName)}</span>
                         <span><i class="fas fa-calendar-alt"></i> ${date}</span>
                     </div>
-                    <p class="featured-text font-serif fst-italic">&ldquo;${escLR(excerpt)}&hellip;&rdquo;</p>
+                    <p class="featured-text font-serif fst-italic">${excerpt ? `&ldquo;${escLR(excerpt)}&rdquo;` : ''}</p>
                     <a href="lr-work.html?id=${work.id}" class="featured-btn text-decoration-none">
                         ${cfg.readBtn} <i class="fas fa-arrow-right ms-2"></i>
                     </a>
@@ -332,11 +369,14 @@ function renderFeaturedEmpty() {
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   WORKS GRID
+   WORKS GRID (SERVER-SIDE SEARCH + PAGINATION)
 ═══════════════════════════════════════════════════════════════════════════ */
 async function loadWorksGrid(reset = false) {
     const container = document.getElementById('lr-works-grid');
     if (!container) return;
+
+    const seq = ++lrQuerySeq;
+    const pageSize = getPageSize();
 
     if (reset) {
         lrOffset = 0;
@@ -347,26 +387,50 @@ async function loadWorksGrid(reset = false) {
     try {
         let query = supabaseClient
             .from('lr_works')
-            .select('*')
-            .eq('status', 'published')
-            .order('published_at', { ascending: false })
-            .range(lrOffset, lrOffset + WORKS_PER_LOAD - 1);
+            .select(LR_CARD_COLUMNS, { count: 'exact' })
+            .eq('status', 'published');
 
-        if (lrActiveGenre) query = query.eq('genre', lrActiveGenre);
+        const genreToFilter = lrActiveGenre || (lrSelectedGenre !== 'all' ? lrSelectedGenre : null);
+        if (genreToFilter) {
+            query = query.eq('genre', genreToFilter);
+        }
 
-        const { data: works, error } = await query;
+        const safeSearch = sanitizePostgrestTerm(lrSearchQuery);
+        if (safeSearch) {
+            query = query.or(`title.ilike.%${safeSearch}%,author_name.ilike.%${safeSearch}%,excerpt.ilike.%${safeSearch}%`);
+        }
+
+        query = query
+            .order('published_at', { ascending: false, nullsFirst: false })
+            .order('created_at', { ascending: false })
+            .range(lrOffset, lrOffset + pageSize - 1);
+
+        const { data: rawWorks, count, error } = await query;
         if (error) throw error;
+        if (seq !== lrQuerySeq) return; // stale response guard
 
-        if (!works || works.length === 0) {
+        // Privacy guard: do not let a search match an anonymous author's hidden real name
+        const works = (rawWorks || []).filter(w => {
+            if (!safeSearch) return true;
+            const meta = parseLRWorkMeta(w);
+            if (!meta.isAnonymous) return true;
+            const qLower = safeSearch.toLowerCase();
+            return (w.title || '').toLowerCase().includes(qLower) ||
+                   cleanExcerptText(w.excerpt).toLowerCase().includes(qLower);
+        });
+
+        const totalMatched = typeof count === 'number' ? count : works.length;
+        updateWorksCountLabel(totalMatched);
+
+        if (works.length === 0) {
             if (reset) {
-                container.innerHTML = renderEmptyState(lrActiveGenre);
+                container.innerHTML = renderEmptyState(genreToFilter, !!safeSearch);
             }
             lrAllLoaded = true;
             updateLoadMoreBtn();
             return;
         }
 
-        // Hub = 3-col, genre pages = 2-col
         const colClass = lrActiveGenre ? 'col-md-6' : 'col-lg-4 col-md-6';
         const cards = works.map((w, i) => renderWorkCard(w, lrOffset + i, colClass)).join('');
 
@@ -376,11 +440,14 @@ async function loadWorksGrid(reset = false) {
             container.insertAdjacentHTML('beforeend', cards);
         }
 
-        lrOffset += works.length;
-        if (works.length < WORKS_PER_LOAD) lrAllLoaded = true;
+        lrOffset += (rawWorks || []).length;
+        if ((rawWorks || []).length < pageSize || lrOffset >= totalMatched) {
+            lrAllLoaded = true;
+        }
         updateLoadMoreBtn();
 
     } catch (err) {
+        if (seq !== lrQuerySeq) return;
         console.error('[LR] Works grid error:', err);
         if (reset) {
             container.innerHTML = `
@@ -390,6 +457,12 @@ async function loadWorksGrid(reset = false) {
             </div>`;
         }
     }
+}
+
+function updateWorksCountLabel(total) {
+    const el = document.getElementById('lr-works-count-label');
+    if (!el) return;
+    el.textContent = total === 1 ? '1 work' : `${total.toLocaleString()} works`;
 }
 
 function bindLoadMore() {
@@ -407,8 +480,7 @@ function updateLoadMoreBtn() {
 function renderWorkCard(work, index, colClass) {
     const meta       = parseLRWorkMeta(work);
     const cfg        = LR_GENRE_CONFIG[work.genre] || LR_GENRE_CONFIG.poetry;
-    const gradient   = cfg.gradients[index % cfg.gradients.length];
-    const excerpt    = cleanExcerptText(work.excerpt) || autoExcerpt(work.body, 160);
+    const excerpt    = cleanExcerptText(work.excerpt) || '';
     const date       = fmtDate(work.published_at);
     const authorName = meta.displayName;
     const initials   = meta.isAnonymous ? 'A' : getLRInitials(authorName);
@@ -454,6 +526,11 @@ function renderWorkCard(work, index, colClass) {
 /* ═══════════════════════════════════════════════════════════════════════════
    HELPERS
 ═══════════════════════════════════════════════════════════════════════════ */
+function sanitizePostgrestTerm(str) {
+    if (!str) return '';
+    return String(str).replace(/[,()*%]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
 function cleanExcerptText(text) {
     if (!text) return '';
     const stripped = String(text).replace(/<[^>]*>/g, ' ');
@@ -465,14 +542,6 @@ function cleanExcerptText(text) {
         .replace(/\n+/g, ' ')
         .replace(/\s+/g, ' ')
         .trim();
-}
-
-function autoExcerpt(text, maxLen) {
-    const plain = cleanExcerptText(text);
-    if (!plain) return '';
-    if (plain.length <= maxLen) return plain;
-    const cut = plain.lastIndexOf(' ', maxLen);
-    return plain.substring(0, cut > 40 ? cut : maxLen) + '…';
 }
 
 function fmtDate(isoStr) {
@@ -491,10 +560,10 @@ function escLR(str) {
 
 function renderSkeletons(count) {
     return Array.from({ length: count }, () => `
-    <div class="col-md-6">
+    <div class="${lrActiveGenre ? 'col-md-6' : 'col-lg-4 col-md-6'}">
         <div class="lr-card" style="pointer-events:none;">
-            <div class="lr-card-img-wrap" style="background:#e2e8f0;"></div>
             <div class="lr-card-body">
+                <div style="height:18px;background:#e2e8f0;border-radius:20px;width:90px;margin-bottom:14px;"></div>
                 <div style="height:11px;background:#e2e8f0;border-radius:6px;width:55%;margin-bottom:10px;"></div>
                 <div style="height:20px;background:#e2e8f0;border-radius:6px;width:80%;margin-bottom:14px;"></div>
                 <div style="height:11px;background:#e2e8f0;border-radius:6px;width:100%;margin-bottom:7px;"></div>
@@ -504,7 +573,16 @@ function renderSkeletons(count) {
     </div>`).join('');
 }
 
-function renderEmptyState(genre) {
+function renderEmptyState(genre, isFiltered = false) {
+    if (isFiltered) {
+        return `
+        <div class="col-12 text-center py-5">
+            <i class="fas fa-search fa-3x d-block mb-3" style="color:#cbd5e1;"></i>
+            <h4 class="font-serif mb-2" style="color:#475569;">No Matching Works Found</h4>
+            <p class="text-muted mb-0">Try a different keyword or clear the search box to see all works.</p>
+        </div>`;
+    }
+
     const label = genre ? (LR_GENRE_CONFIG[genre]?.label || genre) : 'Works';
     return `
     <div class="col-12 text-center py-5">
