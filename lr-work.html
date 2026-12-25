@@ -381,6 +381,17 @@
             color: #1e293b;
         }
 
+        /* Keep italic & pasted text in normal body color (override global em orange) */
+        .lr-reading-frame em,
+        .lr-reading-poetry-rich em,
+        .lr-reading-prose-rich em,
+        .lr-reading-prose em,
+        .lr-reading-poetry-rich span,
+        .lr-reading-prose-rich span {
+            color: inherit !important;
+            background-color: transparent !important;
+        }
+
         /* Quill alignment & indent classes (matches MS Word / Admin Editor) */
         .lr-reading-frame .ql-align-center { text-align: center; }
         .lr-reading-frame .ql-align-right  { text-align: right; }
@@ -909,11 +920,12 @@
         document.getElementById('lr-work-date').innerHTML =
             `<i class="fas fa-calendar-alt"></i> Published: ${date}`;
 
-        // Bottom Author Attribution Card (sole location for author bio)
+        // Bottom Author Attribution Card
         const footerCard = document.getElementById('lr-author-footer-card');
-        if (bio && footerCard && !isAnonymous) {
+        const hasAuthorPhoto = meta.authorDisplay === 'photo' && meta.authorImage;
+        if ((bio || hasAuthorPhoto) && footerCard && !isAnonymous) {
             const footerAvatar = document.getElementById('lr-footer-avatar');
-            if (meta.authorDisplay === 'photo' && meta.authorImage) {
+            if (hasAuthorPhoto) {
                 footerAvatar.classList.add('has-photo');
                 footerAvatar.innerHTML = `<img src="${esc(meta.authorImage)}" alt="${esc(authorName)}">`;
             } else {
@@ -921,7 +933,14 @@
                 footerAvatar.textContent = initials;
             }
             document.getElementById('lr-footer-author-name').textContent = authorName;
-            document.getElementById('lr-footer-author-desc').textContent = bio;
+            const descEl = document.getElementById('lr-footer-author-desc');
+            if (bio) {
+                descEl.textContent = bio;
+                descEl.classList.remove('d-none');
+            } else {
+                descEl.textContent = '';
+                descEl.classList.add('d-none');
+            }
             footerCard.classList.remove('d-none');
         } else if (footerCard) {
             footerCard.classList.add('d-none');

@@ -420,7 +420,6 @@ async function loadWorksGrid(reset = false) {
         });
 
         const totalMatched = typeof count === 'number' ? count : works.length;
-        updateWorksCountLabel(totalMatched);
 
         if (works.length === 0) {
             if (reset) {
@@ -457,12 +456,6 @@ async function loadWorksGrid(reset = false) {
             </div>`;
         }
     }
-}
-
-function updateWorksCountLabel(total) {
-    const el = document.getElementById('lr-works-count-label');
-    if (!el) return;
-    el.textContent = total === 1 ? '1 work' : `${total.toLocaleString()} works`;
 }
 
 function bindLoadMore() {

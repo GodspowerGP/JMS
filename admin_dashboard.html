@@ -290,6 +290,8 @@
         .quill-wrapper .ql-editor { min-height: 240px; padding: 16px; line-height: 1.75; color: #1e293b; cursor: text; -webkit-user-select: text; user-select: text; }
         .quill-wrapper .ql-editor p,
         .quill-wrapper .ql-editor div { margin: 0 !important; padding: 0; }
+        .quill-wrapper .ql-editor em,
+        .quill-wrapper .ql-editor span { color: inherit !important; background-color: transparent !important; }
         .quill-wrapper .ql-editor.ql-blank::before { color: #9ca3af; font-style: normal; }
 
         /* Image preview */
@@ -867,15 +869,14 @@
                     </div>
                 </div>
 
-                <div class="form-grid-2">
-                    <div class="form-group">
-                        <label class="form-label" for="lr-author-name">Author Name *</label>
-                        <input type="text" class="form-control" id="lr-author-name" placeholder="e.g. John Doe" required>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label" for="lr-author-info">Author Class / Info</label>
-                        <input type="text" class="form-control" id="lr-author-info" placeholder="e.g. SS2, University of Abuja, Guest Writer">
-                    </div>
+                <div class="form-group">
+                    <label class="form-label" for="lr-author-name">Author Name *</label>
+                    <input type="text" class="form-control" id="lr-author-name" placeholder="e.g. John Doe" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="lr-author-info">Author Bio / Affiliation</label>
+                    <textarea class="form-control" id="lr-author-info" rows="3" placeholder="Write a short biography for the author (shown in the 'About the Author' card below the work), e.g. Chiwenite Onyekwelu is a poet and essayist..."></textarea>
                 </div>
 
                 <div class="form-group mb-3">
@@ -1132,8 +1133,8 @@
 
                 <!-- Interviewee Bio -->
                 <div class="form-group">
-                    <label class="form-label" for="int-interviewee-bio">About the Interviewee (Bio / Affiliation)</label>
-                    <input type="text" class="form-control" id="int-interviewee-bio" placeholder="e.g. Award-winning novelist, educator, and poet based in Abuja.">
+                    <label class="form-label" for="int-interviewee-bio">About the Interviewee (Author Bio)</label>
+                    <textarea class="form-control" id="int-interviewee-bio" rows="3" placeholder="Write a short biography for the interviewee (shown in the 'About the Interviewee' card below the interview)..."></textarea>
                 </div>
 
                 <!-- Scene-setting Introduction -->

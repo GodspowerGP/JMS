@@ -30,7 +30,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="css/style.css?v=5">
+    <link rel="stylesheet" href="css/style.css?v=6">
 
     <style>
         .lr-int-loading,
@@ -680,7 +680,8 @@
         });
 
         // Bottom Interviewee Attribution Card
-        if (item.interviewee_bio && item.interviewee_bio.trim()) {
+        const bioText = (item.interviewee_bio || '').trim();
+        if (bioText || showAuthorPhoto) {
             const footerAvatar = document.getElementById('lr-int-footer-avatar');
             if (showAuthorPhoto) {
                 footerAvatar.classList.add('has-photo');
@@ -690,7 +691,14 @@
                 footerAvatar.textContent = initials;
             }
             document.getElementById('lr-int-footer-name').textContent = interviewee;
-            document.getElementById('lr-int-footer-bio').textContent = item.interviewee_bio.trim();
+            const bioEl = document.getElementById('lr-int-footer-bio');
+            if (bioText) {
+                bioEl.textContent = bioText;
+                bioEl.classList.remove('d-none');
+            } else {
+                bioEl.textContent = '';
+                bioEl.classList.add('d-none');
+            }
             document.getElementById('lr-int-footer-card').classList.remove('d-none');
         }
     }

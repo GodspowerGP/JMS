@@ -6483,6 +6483,13 @@ a.btn-send:active {
   padding: 0;
 }
 
+.lr-int-transcript em,
+.lr-int-transcript span,
+.lr-int-intro-text em {
+  color: inherit !important;
+  background-color: transparent !important;
+}
+
 .lr-int-transcript .ql-align-center { text-align: center; }
 .lr-int-transcript .ql-align-right  { text-align: right; }
 .lr-int-transcript .ql-align-justify { text-align: justify; }
