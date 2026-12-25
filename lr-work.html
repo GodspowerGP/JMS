@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>if (location.protocol !== 'file:') { var b = document.createElement('base'); b.href = '/'; document.head.prepend(b); }</script>
     <title id="page-title">Reading | Jewel Literary Magazine</title>
     <meta name="description" id="page-desc" content="Read a published work from the Jewel Literary Magazine.">
     <meta name="robots" content="index, follow">
@@ -510,7 +511,7 @@
                     <li><a href="index.html" class="nav-item-link">Home</a></li>
                     <li><a href="about.html" class="nav-item-link">About Us</a></li>
                     <li class="has-dropdown">
-                        <a href="#" class="nav-item-link active">Academics <i class="fas fa-chevron-down" style="font-size:0.7rem;"></i></a>
+                        <a href="javascript:void(0)" class="nav-item-link active">Academics <i class="fas fa-chevron-down" style="font-size:0.7rem;"></i></a>
                         <div class="dropdown-menu-custom">
                             <a href="branches.html">Branches</a>
                             <a href="admissions.html">Admission Info</a>
@@ -594,7 +595,7 @@
             <!-- Hero -->
             <section class="lr-work-hero" id="lr-work-hero">
                 <div class="container">
-                    <a href="#" id="lr-back-link" class="back-link">
+                    <a href="literary-review.html" id="lr-back-link" class="back-link">
                         <i class="fas fa-arrow-left"></i> Back to <span id="lr-back-label">Literary Review</span>
                     </a>
                     <div>
@@ -654,7 +655,7 @@
                         Published in the <strong style="color:#0a2540;">Jewel Literary Magazine</strong>
                     </p>
                     <div class="d-flex flex-wrap gap-3 justify-content-center">
-                        <a href="#" id="lr-footer-back-link" class="btn-jms-secondary-outline d-inline-flex align-items-center gap-2 text-decoration-none px-4 py-3" style="background:#e2e8f0; border-radius:10px; color:#0a2540; font-weight:600; font-size:14px; transition:all 0.2s;">
+                        <a href="literary-review.html" id="lr-footer-back-link" class="btn-jms-secondary-outline d-inline-flex align-items-center gap-2 text-decoration-none px-4 py-3" style="background:#e2e8f0; border-radius:10px; color:#0a2540; font-weight:600; font-size:14px; transition:all 0.2s;">
                             <i class="fas fa-arrow-left"></i> Back to <span id="lr-footer-back-label">All Works</span>
                         </a>
                         <a href="lr-submissions.html" class="btn-primary-jms d-inline-flex align-items-center gap-2 text-decoration-none px-4 py-3">
@@ -738,33 +739,100 @@
         nonfiction:{ label: 'Nonfiction',icon: 'fas fa-file-alt',    badgeClass: 'nonfiction',backHref: 'lr-nonfiction.html',backLabel: 'Nonfiction' },
     };
 
-    document.addEventListener('DOMContentLoaded', async () => {
+    function slugifyWork(text) {
+        return String(text || '')
+            .normalize('NFKD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-+|-+$/g, '') || 'piece';
+    }
+
+    function extractWorkRoute() {
         const params = new URLSearchParams(window.location.search);
-        const id     = params.get('id');
+        const id = params.get('id');
+        if (id) return { id, slug: null };
+
+        const qSlug = params.get('piece') || params.get('work');
+        if (qSlug) return { id: null, slug: slugifyWork(decodeURIComponent(qSlug)) };
+
+        const cleanPath = window.location.pathname.replace(/\/+$/, '');
+        const match = cleanPath.match(/^\/literary-magazine\/([^/]+)$/i);
+        if (match && match[1] && match[1].toLowerCase() !== 'interviews') {
+            return { id: null, slug: slugifyWork(decodeURIComponent(match[1])) };
+        }
+        return { id: null, slug: null };
+    }
+
+    async function fetchWorkBySlug(slug) {
+        const words = slug.split('-').filter(w => w.length >= 3).sort((a, b) => b.length - a.length);
+        for (const word of words.slice(0, 3)) {
+            const { data, error } = await supabaseClient
+                .from('lr_works')
+                .select('*')
+                .eq('status', 'published')
+                .ilike('title', `%${word}%`)
+                .order('published_at', { ascending: false })
+                .limit(30);
+
+            if (!error && data && data.length) {
+                const exact = data.find(row => slugifyWork(row.title) === slug);
+                if (exact) return exact;
+            }
+        }
+
+        const { data: recent, error: recErr } = await supabaseClient
+            .from('lr_works')
+            .select('id, title')
+            .eq('status', 'published')
+            .order('published_at', { ascending: false })
+            .limit(200);
+
+        if (!recErr && recent) {
+            const match = recent.find(row => slugifyWork(row.title) === slug);
+            if (match) {
+                const { data: fullRow } = await supabaseClient
+                    .from('lr_works')
+                    .select('*')
+                    .eq('id', match.id)
+                    .eq('status', 'published')
+                    .single();
+                if (fullRow) return fullRow;
+            }
+        }
+        return null;
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+        const route = extractWorkRoute();
 
         const loadingEl = document.getElementById('lr-work-loading');
         const notFoundEl= document.getElementById('lr-work-notfound');
         const contentEl = document.getElementById('lr-work-content');
 
-        if (!id) {
+        if (!route.id && !route.slug) {
             show(notFoundEl); hide(loadingEl);
             return;
         }
 
         let work = null;
         try {
-            const { data, error } = await supabaseClient
-                .from('lr_works')
-                .select('*')
-                .eq('id', id)
-                .eq('status', 'published')
-                .single();
+            if (route.id) {
+                const { data, error } = await supabaseClient
+                    .from('lr_works')
+                    .select('*')
+                    .eq('id', route.id)
+                    .eq('status', 'published')
+                    .single();
+                if (!error && data) work = data;
+            } else if (route.slug) {
+                work = await fetchWorkBySlug(route.slug);
+            }
 
-            if (error || !data) {
+            if (!work) {
                 show(notFoundEl); hide(loadingEl);
                 return;
             }
-            work = data;
         } catch (err) {
             console.error('[lr-work] Fetch error:', err);
             show(notFoundEl); hide(loadingEl);
@@ -864,8 +932,14 @@
             coverWrap.classList.add('d-none');
         }
 
-        // Update <title> & SEO meta + canonical + JSON-LD
-        const pageUrl   = `https://jewelmodelschools.com/lr-work.html?id=${encodeURIComponent(work.id)}`;
+        // Update <title> & SEO meta + clean canonical + URL bar + JSON-LD
+        const workSlug  = slugifyWork(work.title);
+        const cleanPath = `/literary-magazine/${encodeURIComponent(workSlug)}`;
+        if (window.location.protocol !== 'file:' && window.location.pathname !== cleanPath) {
+            try { window.history.replaceState(null, '', cleanPath); } catch (e) {}
+        }
+
+        const pageUrl   = `https://jewelmodelschools.com${cleanPath}`;
         const pageTitle = `${work.title} | Jewel Literary Magazine`;
         const pageDesc  = `Read "${work.title}" by ${authorName} in Jewel Literary Magazine (${cfg.label}).`;
         document.getElementById('page-title').textContent = pageTitle;

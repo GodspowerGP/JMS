@@ -1,0 +1,3 @@
+/literary-magazine                   /literary-review.html   200
+/literary-magazine/interviews/:slug  /lr-interview.html      200
+/literary-magazine/:slug             /lr-work.html           200

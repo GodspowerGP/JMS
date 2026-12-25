@@ -250,7 +250,7 @@ function renderInterviewsAdminList(items) {
             : '';
 
         const viewBtn = item.status === 'published'
-            ? `<a href="lr-interview.html?id=${item.id}" target="_blank" class="action-btn" title="View live interview" style="text-decoration:none;"><i class="fas fa-external-link-alt"></i></a>`
+            ? `<a href="${getAdminInterviewLiveUrl(item)}" target="_blank" class="action-btn" title="View live interview" style="text-decoration:none;"><i class="fas fa-external-link-alt"></i></a>`
             : '';
 
         return `
@@ -758,6 +758,23 @@ function showIntToast(msg, isError = false) {
     toastMsg.textContent = msg;
     toast.className = `toast-notification ${isError ? 'error' : 'success'} show`;
     setTimeout(() => toast.classList.remove('show'), 3500);
+}
+
+function slugifyIntAdm(text) {
+    return String(text || '')
+        .normalize('NFKD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '') || 'interview';
+}
+
+function getAdminInterviewLiveUrl(item) {
+    if (!item) return 'lr-interviews.html';
+    if (window.location.protocol === 'file:') {
+        return `lr-interview.html?id=${encodeURIComponent(item.id)}`;
+    }
+    return `/literary-magazine/interviews/${encodeURIComponent(slugifyIntAdm(item.interviewee_name || item.title))}`;
 }
 
 function escIntAdm(str) {

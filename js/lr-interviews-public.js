@@ -284,7 +284,7 @@ function renderFeaturedSpotlight(container, interviews) {
                     </div>
                     ${quoteText ? `<p class="lr-int-featured-quote">&ldquo;${escInt(quoteText)}&rdquo;</p>` : ''}
                     <div>
-                        <a href="lr-interview.html?id=${featured.id}" class="btn-primary-jms d-inline-flex align-items-center gap-2 text-decoration-none">
+                        <a href="${getInterviewHref(featured)}" class="btn-primary-jms d-inline-flex align-items-center gap-2 text-decoration-none">
                             Read Interview <i class="fas fa-arrow-right"></i>
                         </a>
                     </div>
@@ -359,7 +359,7 @@ function renderInterviewCard(item) {
             <div class="lr-int-card-body"${coverUrl ? '' : ' style="padding-top:16px;"'}>
                 ${issueLine ? `<div class="lr-int-card-issue">${escInt(issueLine)}</div>` : ''}
                 <h3 class="lr-int-card-title">
-                    <a href="lr-interview.html?id=${item.id}">${escInt(interviewee)}</a>
+                    <a href="${getInterviewHref(item)}">${escInt(interviewee)}</a>
                 </h3>
                 ${hasHeadline ? `<p class="mb-2 fw-semibold" style="font-size:0.88rem; color:#334155;">${escInt(item.title)}</p>` : ''}
                 <div class="lr-int-card-byline">
@@ -368,7 +368,7 @@ function renderInterviewCard(item) {
                     ${dateStr ? `<span><i class="fas fa-calendar-alt" style="color:var(--accent-orange);"></i> ${escInt(dateStr)}</span>` : ''}
                 </div>
                 <p class="lr-int-card-excerpt">${escInt(excerpt)}</p>
-                <a href="lr-interview.html?id=${item.id}" class="lr-card-link">
+                <a href="${getInterviewHref(item)}" class="lr-card-link">
                     Read Interview <i class="fas fa-arrow-right"></i>
                 </a>
             </div>
@@ -420,7 +420,7 @@ function renderAlphabeticalDirectory(container, interviews) {
             const dateStr = fmtInterviewDate(item.interview_date || item.published_at || item.created_at);
 
             return `
-            <a href="lr-interview.html?id=${item.id}" class="lr-int-alpha-row">
+            <a href="${getInterviewHref(item)}" class="lr-int-alpha-row">
                 <div>
                     <div class="lr-int-alpha-name">${escInt(name)}</div>
                     <div class="lr-int-alpha-sub">
@@ -460,6 +460,23 @@ function updateCountLabel(count) {
     const el = document.getElementById('lr-int-count-label');
     if (!el) return;
     el.textContent = count === 1 ? '1 interview' : `${count.toLocaleString()} interviews`;
+}
+
+function slugifyInt(text) {
+    return String(text || '')
+        .normalize('NFKD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '') || 'interview';
+}
+
+function getInterviewHref(item) {
+    if (!item) return 'lr-interviews.html';
+    if (window.location.protocol === 'file:') {
+        return `lr-interview.html?id=${encodeURIComponent(item.id)}`;
+    }
+    return `/literary-magazine/interviews/${encodeURIComponent(slugifyInt(item.interviewee_name || item.title))}`;
 }
 
 function sanitizeIntSearch(str) {

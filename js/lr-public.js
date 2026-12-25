@@ -265,13 +265,13 @@ function renderMultipleFeaturedCards(works) {
                         <span><i class="fas fa-calendar-alt me-1"></i> ${date}</span>
                     </div>
                     <h3 class="font-serif mb-3 lr-spotlight-title" style="font-size: 1.45rem; line-height: 1.35;">
-                        <a href="lr-work.html?id=${work.id}" class="text-white text-decoration-none">${escLR(work.title)}</a>
+                        <a href="${getWorkHref(work)}" class="text-white text-decoration-none">${escLR(work.title)}</a>
                     </h3>
                     <p class="font-serif fst-italic mb-4" style="color: rgba(255,255,255,0.78); font-size: 0.95rem; line-height: 1.65; flex-grow: 1;">
                         ${excerpt ? `&ldquo;${escLR(excerpt)}&rdquo;` : ''}
                     </p>
                     <div>
-                        <a href="lr-work.html?id=${work.id}" class="featured-btn text-decoration-none" style="padding: 10px 22px; font-size: 0.88rem; display: inline-flex; align-items: center; gap: 8px;">
+                        <a href="${getWorkHref(work)}" class="featured-btn text-decoration-none" style="padding: 10px 22px; font-size: 0.88rem; display: inline-flex; align-items: center; gap: 8px;">
                             ${cfg.readBtn} <i class="fas fa-arrow-right"></i>
                         </a>
                     </div>
@@ -331,7 +331,7 @@ function renderFeaturedCard(work) {
                         <span><i class="fas fa-calendar-alt"></i> ${date}</span>
                     </div>
                     <p class="featured-text font-serif fst-italic">${excerpt ? `&ldquo;${escLR(excerpt)}&rdquo;` : ''}</p>
-                    <a href="lr-work.html?id=${work.id}" class="featured-btn text-decoration-none">
+                    <a href="${getWorkHref(work)}" class="featured-btn text-decoration-none">
                         ${cfg.readBtn} <i class="fas fa-arrow-right ms-2"></i>
                     </a>
                 </div>
@@ -505,10 +505,10 @@ function renderWorkCard(work, index, colClass) {
                     <span><i class="fas fa-calendar-alt"></i> ${date}</span>
                 </div>
                 <h3 class="lr-card-title">
-                    <a href="lr-work.html?id=${work.id}">${escLR(work.title)}</a>
+                    <a href="${getWorkHref(work)}">${escLR(work.title)}</a>
                 </h3>
                 <p class="lr-card-excerpt">${escLR(excerpt)}</p>
-                <a href="lr-work.html?id=${work.id}" class="lr-card-link">
+                <a href="${getWorkHref(work)}" class="lr-card-link">
                     ${cfg.readBtn} <i class="fas fa-arrow-right"></i>
                 </a>
             </div>
@@ -519,6 +519,23 @@ function renderWorkCard(work, index, colClass) {
 /* ═══════════════════════════════════════════════════════════════════════════
    HELPERS
 ═══════════════════════════════════════════════════════════════════════════ */
+function slugifyLR(text) {
+    return String(text || '')
+        .normalize('NFKD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '') || 'piece';
+}
+
+function getWorkHref(work) {
+    if (!work) return 'literary-review.html';
+    if (window.location.protocol === 'file:') {
+        return `lr-work.html?id=${encodeURIComponent(work.id)}`;
+    }
+    return `/literary-magazine/${encodeURIComponent(slugifyLR(work.title))}`;
+}
+
 function sanitizePostgrestTerm(str) {
     if (!str) return '';
     return String(str).replace(/[,()*%]/g, ' ').replace(/\s+/g, ' ').trim();

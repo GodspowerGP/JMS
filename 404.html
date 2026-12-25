@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jewel Model Schools</title>
+    <script>
+    (function () {
+        var p = window.location.pathname.replace(/\/+$/, '');
+        if (/^\/literary-magazine$/i.test(p)) {
+            window.location.replace('/literary-review.html');
+            return;
+        }
+        var intMatch = p.match(/^\/literary-magazine\/interviews\/([^/]+)$/i);
+        if (intMatch) {
+            window.location.replace('/lr-interview.html?interview=' + encodeURIComponent(decodeURIComponent(intMatch[1])));
+            return;
+        }
+        var workMatch = p.match(/^\/literary-magazine\/([^/]+)$/i);
+        if (workMatch) {
+            window.location.replace('/lr-work.html?piece=' + encodeURIComponent(decodeURIComponent(workMatch[1])));
+            return;
+        }
+    })();
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: #f8fafc;
+            color: #0a2540;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 24px;
+            text-align: center;
+        }
+        .box {
+            max-width: 460px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 36px 28px;
+            box-shadow: 0 10px 30px rgba(10, 37, 64, 0.08);
+        }
+        a {
+            display: inline-block;
+            margin-top: 16px;
+            padding: 12px 24px;
+            border-radius: 30px;
+            background: #f97316;
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h1>Page Not Found</h1>
+        <p>The page you are looking for could not be found.</p>
+        <a href="/literary-review.html">Visit Jewel Literary Magazine</a>
+    </div>
+</body>
+</html>

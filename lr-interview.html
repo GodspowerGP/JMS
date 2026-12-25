@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>if (location.protocol !== 'file:') { var b = document.createElement('base'); b.href = '/'; document.head.prepend(b); }</script>
     <title id="page-title">Interview | Jewel Literary Magazine</title>
     <meta name="description" id="page-desc" content="Read an interview from the Jewel Literary Magazine.">
     <meta name="robots" content="index, follow">
@@ -306,7 +307,7 @@
                     <li><a href="index.html" class="nav-item-link">Home</a></li>
                     <li><a href="about.html" class="nav-item-link">About Us</a></li>
                     <li class="has-dropdown">
-                        <a href="#" class="nav-item-link active">Academics <i class="fas fa-chevron-down"
+                        <a href="javascript:void(0)" class="nav-item-link active">Academics <i class="fas fa-chevron-down"
                                 style="font-size:0.7rem;"></i></a>
                         <div class="dropdown-menu-custom">
                             <a href="branches.html">Branches</a>
@@ -537,28 +538,103 @@
     <script>
     'use strict';
 
-    document.addEventListener('DOMContentLoaded', async () => {
+    function slugifyInterview(text) {
+        return String(text || '')
+            .normalize('NFKD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-+|-+$/g, '') || 'interview';
+    }
+
+    function extractInterviewRoute() {
         const params = new URLSearchParams(window.location.search);
-        const id     = params.get('id');
+        const id = params.get('id');
+        if (id) return { id, slug: null };
+
+        const qSlug = params.get('interview');
+        if (qSlug) return { id: null, slug: slugifyInterview(decodeURIComponent(qSlug)) };
+
+        const cleanPath = window.location.pathname.replace(/\/+$/, '');
+        const match = cleanPath.match(/^\/literary-magazine\/interviews\/([^/]+)$/i);
+        if (match && match[1]) {
+            return { id: null, slug: slugifyInterview(decodeURIComponent(match[1])) };
+        }
+        return { id: null, slug: null };
+    }
+
+    async function fetchInterviewBySlug(slug) {
+        const words = slug.split('-').filter(w => w.length >= 3).sort((a, b) => b.length - a.length);
+        for (const word of words.slice(0, 3)) {
+            const { data, error } = await supabaseClient
+                .from('lr_interviews')
+                .select('*')
+                .eq('status', 'published')
+                .or(`interviewee_name.ilike.%${word}%,title.ilike.%${word}%`)
+                .order('published_at', { ascending: false })
+                .limit(30);
+
+            if (!error && data && data.length) {
+                const exact = data.find(row =>
+                    slugifyInterview(row.interviewee_name) === slug ||
+                    slugifyInterview(row.title) === slug
+                );
+                if (exact) return exact;
+            }
+        }
+
+        const { data: recent, error: recErr } = await supabaseClient
+            .from('lr_interviews')
+            .select('id, interviewee_name, title')
+            .eq('status', 'published')
+            .order('published_at', { ascending: false })
+            .limit(200);
+
+        if (!recErr && recent) {
+            const match = recent.find(row =>
+                slugifyInterview(row.interviewee_name) === slug ||
+                slugifyInterview(row.title) === slug
+            );
+            if (match) {
+                const { data: fullRow } = await supabaseClient
+                    .from('lr_interviews')
+                    .select('*')
+                    .eq('id', match.id)
+                    .eq('status', 'published')
+                    .single();
+                if (fullRow) return fullRow;
+            }
+        }
+        return null;
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+        const route = extractInterviewRoute();
 
         const loadingEl  = document.getElementById('lr-int-loading');
         const notFoundEl = document.getElementById('lr-int-notfound');
         const contentEl  = document.getElementById('lr-int-content');
 
-        if (!id) {
+        if (!route.id && !route.slug) {
             showEl(notFoundEl); hideEl(loadingEl);
             return;
         }
 
         try {
-            const { data: interview, error } = await supabaseClient
-                .from('lr_interviews')
-                .select('*')
-                .eq('id', id)
-                .eq('status', 'published')
-                .single();
+            let interview = null;
+            if (route.id) {
+                const { data, error } = await supabaseClient
+                    .from('lr_interviews')
+                    .select('*')
+                    .eq('id', route.id)
+                    .eq('status', 'published')
+                    .single();
+                if (!error && data) interview = data;
+            } else if (route.slug) {
+                interview = await fetchInterviewBySlug(route.slug);
+            }
 
-            if (error || !interview) {
+            if (!interview) {
                 showEl(notFoundEl); hideEl(loadingEl);
                 return;
             }
@@ -578,7 +654,13 @@
         const seriesText = formatSeriesLabel(item.series, item.interview_number, item.issue_label);
         const initials = getInitials(interviewee);
 
-        const pageUrl   = `https://jewelmodelschools.com/lr-interview.html?id=${encodeURIComponent(item.id)}`;
+        const intSlug   = slugifyInterview(interviewee);
+        const cleanPath = `/literary-magazine/interviews/${encodeURIComponent(intSlug)}`;
+        if (window.location.protocol !== 'file:' && window.location.pathname !== cleanPath) {
+            try { window.history.replaceState(null, '', cleanPath); } catch (e) {}
+        }
+
+        const pageUrl   = `https://jewelmodelschools.com${cleanPath}`;
         const pageTitle = `${interviewee} — ${item.series || 'Interview'} | Jewel Literary Magazine`;
         const pageDesc  = `Read the Jewel Literary Magazine interview with ${interviewee}${item.interviewer_name ? ', interviewed by ' + item.interviewer_name : ''}.`;
         document.getElementById('page-title').textContent = pageTitle;

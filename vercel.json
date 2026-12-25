@@ -1,0 +1,7 @@
+{
+  "rewrites": [
+    { "source": "/literary-magazine", "destination": "/literary-review.html" },
+    { "source": "/literary-magazine/interviews/:slug", "destination": "/lr-interview.html" },
+    { "source": "/literary-magazine/:slug", "destination": "/lr-work.html" }
+  ]
+}

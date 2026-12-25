@@ -1,0 +1,11 @@
+Options -MultiViews
+RewriteEngine On
+
+# Clean Literary Magazine hub URL
+RewriteRule ^literary-magazine/?$ literary-review.html [L,NC]
+
+# Clean Interview URL: /literary-magazine/interviews/<slug>
+RewriteRule ^literary-magazine/interviews/([^/]+)/?$ lr-interview.html [L,NC,QSA]
+
+# Clean Work URL: /literary-magazine/<slug>
+RewriteRule ^literary-magazine/([^/]+)/?$ lr-work.html [L,NC,QSA]
