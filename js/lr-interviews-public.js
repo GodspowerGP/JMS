@@ -274,23 +274,22 @@ function renderInterviewCard(item) {
     const coverUrl    = getInterviewCoverUrl(item);
     const avatarHtml  = renderAuthorAvatarHtml(item, interviewee, initials, 20);
 
-    const mediaBlock = coverUrl
-        ? `<img src="${escInt(coverUrl)}" alt="${escInt(interviewee)}">`
-        : `<div class="lr-int-card-monogram">
-               <div class="lr-int-card-monogram-circle">${escInt(initials)}</div>
-               <span style="font-size:0.75rem; letter-spacing:1.2px; text-transform:uppercase; color:rgba(255,255,255,0.7);">${escInt(seriesShort)}</span>
+    const headerBlock = coverUrl
+        ? `<div class="lr-int-card-media">
+               <img src="${escInt(coverUrl)}" alt="${escInt(interviewee)}">
+               <div class="lr-int-card-tags">
+                   <span class="lr-int-card-series">${escInt(seriesShort)}</span>
+               </div>
+           </div>`
+        : `<div style="padding: 20px 24px 0; border-top: 4px solid var(--accent-orange, #f97316);">
+               <span class="lr-int-card-series" style="display:inline-block;">${escInt(seriesShort)}</span>
            </div>`;
 
     return `
     <div class="col-lg-4 col-md-6">
         <article class="lr-int-card">
-            <div class="lr-int-card-media">
-                ${mediaBlock}
-                <div class="lr-int-card-tags">
-                    <span class="lr-int-card-series">${escInt(seriesShort)}</span>
-                </div>
-            </div>
-            <div class="lr-int-card-body">
+            ${headerBlock}
+            <div class="lr-int-card-body"${coverUrl ? '' : ' style="padding-top:16px;"'}>
                 ${issueLine ? `<div class="lr-int-card-issue">${escInt(issueLine)}</div>` : ''}
                 <h3 class="lr-int-card-title">
                     <a href="lr-interview.html?id=${item.id}">${escInt(interviewee)}</a>
@@ -404,10 +403,13 @@ function updateCountLabel(count) {
 
 function autoExcerptInt(text, maxLen) {
     if (!text) return '';
-    const stripped = String(text).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
-    if (stripped.length <= maxLen) return stripped;
-    const cut = stripped.lastIndexOf(' ', maxLen);
-    return stripped.substring(0, cut > 40 ? cut : maxLen) + '…';
+    const stripped = String(text).replace(/<[^>]*>/g, ' ');
+    const el = document.createElement('textarea');
+    el.innerHTML = stripped;
+    const plain = el.value.replace(/\u00a0/g, ' ').replace(/&nbsp;/gi, ' ').replace(/\s+/g, ' ').trim();
+    if (plain.length <= maxLen) return plain;
+    const cut = plain.lastIndexOf(' ', maxLen);
+    return plain.substring(0, cut > 40 ? cut : maxLen) + '…';
 }
 
 function fmtInterviewDate(isoStr) {

@@ -744,8 +744,11 @@ function resetLRForm() {
 ═══════════════════════════════════════════════════════════════════════════ */
 function autoLRExcerpt(text, maxLen) {
     if (!text) return '';
-    const stripped = text.replace(/<[^>]*>/g, ' ');
-    const plain = stripped.replace(/\n+/g, ' ').replace(/\s+/g, ' ').trim();
+    const stripped = String(text).replace(/<[^>]*>/g, ' ');
+    const el = document.createElement('textarea');
+    el.innerHTML = stripped;
+    const decoded = el.value.replace(/\u00a0/g, ' ');
+    const plain = decoded.replace(/\n+/g, ' ').replace(/\s+/g, ' ').trim();
     if (plain.length <= maxLen) return plain;
     const cut = plain.lastIndexOf(' ', maxLen);
     return plain.substring(0, cut > 40 ? cut : maxLen) + '…';

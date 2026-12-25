@@ -195,7 +195,7 @@ function renderMultipleFeaturedCards(works) {
     const cardsHtml = works.map((work) => {
         const meta       = parseLRWorkMeta(work);
         const cfg        = LR_GENRE_CONFIG[work.genre] || LR_GENRE_CONFIG.poetry;
-        const excerpt    = work.excerpt || autoExcerpt(work.body, 170);
+        const excerpt    = cleanExcerptText(work.excerpt) || autoExcerpt(work.body, 170);
         const date       = fmtDate(work.published_at);
         const authorName = meta.displayName;
         const initials   = meta.isAnonymous ? 'A' : getLRInitials(authorName);
@@ -209,14 +209,9 @@ function renderMultipleFeaturedCards(works) {
                        <span class="badge" style="background:rgba(255,255,255,0.2); backdrop-filter:blur(4px); color:white;"><i class="${cfg.icon} me-1"></i> ${cfg.label}</span>
                    </div>
                </div>`
-            : `<div class="lr-spotlight-cover-wrap position-relative" style="background: ${cfg.gradients[0]}; color: white; display: flex; align-items: center; justify-content: center;">
-                   <div class="position-absolute top-0 start-0 p-3 d-flex gap-2">
-                       <span class="badge bg-warning text-dark"><i class="fas fa-star"></i> Spotlight</span>
-                       <span class="badge" style="background:rgba(255,255,255,0.2); backdrop-filter:blur(4px); color:white;"><i class="${cfg.icon} me-1"></i> ${cfg.label}</span>
-                   </div>
-                   <div class="text-center p-3">
-                       <i class="${cfg.icon} fa-3x" style="color: rgba(255,255,255,0.85);"></i>
-                   </div>
+            : `<div class="px-4 pt-4 d-flex gap-2 align-items-center" style="border-top: 4px solid var(--accent-orange, #f97316);">
+                   <span class="badge bg-warning text-dark"><i class="fas fa-star"></i> Spotlight</span>
+                   <span class="badge" style="background:rgba(255,255,255,0.14); color:white;">${cfg.label}</span>
                </div>`;
 
         const avatarHtml = (!meta.isAnonymous && meta.authorDisplay === 'photo' && meta.authorImage)
@@ -257,7 +252,7 @@ function renderMultipleFeaturedCards(works) {
 function renderFeaturedCard(work) {
     const meta       = parseLRWorkMeta(work);
     const cfg        = LR_GENRE_CONFIG[work.genre] || LR_GENRE_CONFIG.poetry;
-    const excerpt    = work.excerpt || autoExcerpt(work.body, 220);
+    const excerpt    = cleanExcerptText(work.excerpt) || autoExcerpt(work.body, 220);
     const date       = fmtDate(work.published_at);
     const authorName = meta.displayName;
     const initials   = meta.isAnonymous ? 'A' : getLRInitials(authorName);
@@ -413,17 +408,22 @@ function renderWorkCard(work, index, colClass) {
     const meta       = parseLRWorkMeta(work);
     const cfg        = LR_GENRE_CONFIG[work.genre] || LR_GENRE_CONFIG.poetry;
     const gradient   = cfg.gradients[index % cfg.gradients.length];
-    const excerpt    = work.excerpt || autoExcerpt(work.body, 160);
+    const excerpt    = cleanExcerptText(work.excerpt) || autoExcerpt(work.body, 160);
     const date       = fmtDate(work.published_at);
     const authorName = meta.displayName;
     const initials   = meta.isAnonymous ? 'A' : getLRInitials(authorName);
 
-    const imageHtml = meta.coverImage
-        ? `<img src="${escLR(meta.coverImage)}" alt="${escLR(work.title)}" class="lr-card-img" style="width:100%; height:100%; object-fit:cover; display:block;">`
-        : `<div class="lr-card-img-placeholder"
-                style="background: ${gradient}; color: white; width: 100%; height: 100%;
-                       display: flex; align-items: center; justify-content: center;">
-               <i class="${cfg.icon} fa-3x"></i>
+    const accentBorder = work.genre === 'fiction'
+        ? '#3b82f6'
+        : (work.genre === 'nonfiction' ? '#10b981' : '#f97316');
+
+    const headerHtml = meta.coverImage
+        ? `<div class="lr-card-img-wrap" style="position:relative; overflow:hidden; height:210px;">
+               <img src="${escLR(meta.coverImage)}" alt="${escLR(work.title)}" class="lr-card-img" style="width:100%; height:100%; object-fit:cover; display:block;">
+               <span class="lr-card-tag ${cfg.tagClass}">${cfg.label}</span>
+           </div>`
+        : `<div style="padding: 20px 25px 0; border-top: 4px solid ${accentBorder};">
+               <span class="lr-card-tag ${cfg.tagClass}" style="position:static; display:inline-block;">${cfg.label}</span>
            </div>`;
 
     const avatarHtml = (!meta.isAnonymous && meta.authorDisplay === 'photo' && meta.authorImage)
@@ -433,11 +433,8 @@ function renderWorkCard(work, index, colClass) {
     return `
     <div class="${colClass}">
         <div class="lr-card">
-            <div class="lr-card-img-wrap" style="position:relative; overflow:hidden; height:210px;">
-                ${imageHtml}
-                <span class="lr-card-tag ${cfg.tagClass}">${cfg.label}</span>
-            </div>
-            <div class="lr-card-body">
+            ${headerHtml}
+            <div class="lr-card-body"${meta.coverImage ? '' : ' style="padding-top:16px;"'}>
                 <div class="lr-card-meta">
                     <span class="d-inline-flex align-items-center">${avatarHtml} ${escLR(authorName)}</span>
                     <span><i class="fas fa-calendar-alt"></i> ${date}</span>
@@ -457,10 +454,22 @@ function renderWorkCard(work, index, colClass) {
 /* ═══════════════════════════════════════════════════════════════════════════
    HELPERS
 ═══════════════════════════════════════════════════════════════════════════ */
-function autoExcerpt(text, maxLen) {
+function cleanExcerptText(text) {
     if (!text) return '';
-    const stripped = text.replace(/<[^>]*>/g, ' ');
-    const plain = stripped.replace(/\n+/g, ' ').replace(/\s+/g, ' ').trim();
+    const stripped = String(text).replace(/<[^>]*>/g, ' ');
+    const el = document.createElement('textarea');
+    el.innerHTML = stripped;
+    return el.value
+        .replace(/\u00a0/g, ' ')
+        .replace(/&nbsp;/gi, ' ')
+        .replace(/\n+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
+function autoExcerpt(text, maxLen) {
+    const plain = cleanExcerptText(text);
+    if (!plain) return '';
     if (plain.length <= maxLen) return plain;
     const cut = plain.lastIndexOf(' ', maxLen);
     return plain.substring(0, cut > 40 ? cut : maxLen) + '…';

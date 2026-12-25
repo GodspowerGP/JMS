@@ -6472,13 +6472,24 @@ a.btn-send:active {
 .lr-int-transcript {
   font-family: 'Inter', sans-serif;
   font-size: 1.05rem;
-  line-height: 1.9;
+  line-height: 1.75;
   color: #1e293b;
+  white-space: pre-wrap;
+  word-wrap: break-word;
 }
 
 .lr-int-transcript p {
-  margin-bottom: 1.35rem;
+  margin: 0 !important;
+  padding: 0;
 }
+
+.lr-int-transcript .ql-align-center { text-align: center; }
+.lr-int-transcript .ql-align-right  { text-align: right; }
+.lr-int-transcript .ql-align-justify { text-align: justify; }
+.lr-int-transcript .ql-indent-1 { padding-left: 3em; }
+.lr-int-transcript .ql-indent-2 { padding-left: 6em; }
+.lr-int-transcript .ql-indent-3 { padding-left: 9em; }
+.lr-int-transcript .ql-indent-4 { padding-left: 12em; }
 
 .lr-int-transcript h2,
 .lr-int-transcript h3 {

@@ -195,11 +195,11 @@
         .lr-author-footer-card {
             display: flex;
             align-items: flex-start;
-            gap: 26px;
+            gap: 30px;
             background: #ffffff;
             border: 1px solid #e8edf5;
             border-radius: 20px;
-            padding: 30px 32px;
+            padding: 34px 36px;
             margin-top: 56px;
             box-shadow: 0 8px 30px rgba(10, 37, 64, 0.05);
             position: relative;
@@ -236,8 +236,8 @@
         }
 
         .lr-author-footer-avatar.has-photo {
-            width: 116px;
-            height: 116px;
+            width: 160px;
+            height: 160px;
             border: 4px solid #ffffff;
             outline: 2px solid rgba(249, 115, 22, 0.45);
             box-shadow: 0 10px 26px rgba(10, 37, 64, 0.15);
@@ -303,8 +303,8 @@
                 gap: 18px;
             }
             .lr-author-footer-avatar.has-photo {
-                width: 108px;
-                height: 108px;
+                width: 136px;
+                height: 136px;
             }
         }
 
@@ -353,43 +353,53 @@
             display: block;
         }
 
-        /* Poetry: preserve line breaks */
+        /* Poetry: preserve exact line breaks & spaces as typed in editor */
         .lr-reading-poetry {
-            font-size: 1.15rem;
-            line-height: 2.0;
+            font-family: 'Inter', sans-serif;
+            font-size: 1.05rem;
+            line-height: 1.75;
             color: #1e293b;
             white-space: pre-wrap;
             word-wrap: break-word;
         }
 
-        .lr-reading-poetry-rich {
-            font-size: 1.15rem;
-            line-height: 2.0;
+        .lr-reading-poetry-rich,
+        .lr-reading-prose-rich {
+            font-family: 'Inter', sans-serif;
+            font-size: 1.05rem;
+            line-height: 1.75;
             color: #1e293b;
+            white-space: pre-wrap;
             word-wrap: break-word;
         }
 
-        .lr-reading-poetry-rich p {
-            margin-bottom: 0.6em;
-            line-height: 1.9;
+        .lr-reading-poetry-rich p,
+        .lr-reading-prose-rich p {
+            margin: 0 !important;
+            padding: 0;
+            line-height: 1.75;
+            color: #1e293b;
         }
 
-        /* Prose (fiction / nonfiction) */
+        /* Quill alignment & indent classes (matches MS Word / Admin Editor) */
+        .lr-reading-frame .ql-align-center { text-align: center; }
+        .lr-reading-frame .ql-align-right  { text-align: right; }
+        .lr-reading-frame .ql-align-justify { text-align: justify; }
+        .lr-reading-frame .ql-indent-1 { padding-left: 3em; }
+        .lr-reading-frame .ql-indent-2 { padding-left: 6em; }
+        .lr-reading-frame .ql-indent-3 { padding-left: 9em; }
+        .lr-reading-frame .ql-indent-4 { padding-left: 12em; }
+        .lr-reading-frame .ql-indent-5 { padding-left: 15em; }
+        .lr-reading-frame .ql-indent-6 { padding-left: 18em; }
+        .lr-reading-frame .ql-indent-7 { padding-left: 21em; }
+        .lr-reading-frame .ql-indent-8 { padding-left: 24em; }
+
+        /* Plain-text fallback prose (legacy non-HTML works only) */
         .lr-reading-prose p {
             font-size: 1.05rem;
-            line-height: 1.9;
+            line-height: 1.75;
             color: #1e293b;
-            margin-bottom: 1.6em;
-            text-align: justify;
-        }
-
-        .lr-reading-prose p:first-child::first-letter {
-            font-size: 3.5rem;
-            font-weight: 800;
-            float: left;
-            line-height: 0.8;
-            margin: 6px 10px -4px 0;
-            color: var(--accent-orange, #f97316);
+            margin-bottom: 1.2em;
         }
 
         .lr-reading-frame blockquote {
@@ -937,7 +947,7 @@
         } else {
             if (isHtml) {
                 const div = document.createElement('div');
-                div.className = 'lr-reading-prose lr-reading-prose-rich';
+                div.className = 'lr-reading-prose-rich';
                 div.innerHTML = work.body;
                 bodyEl.appendChild(div);
             } else {
