@@ -184,6 +184,11 @@ function bindWorkControls() {
     // Search input (debounced server-side query)
     const searchInput = document.getElementById('lr-works-search');
     if (searchInput) {
+        const urlQ = new URLSearchParams(window.location.search).get('q');
+        if (urlQ && urlQ.trim()) {
+            lrSearchQuery = urlQ.trim();
+            searchInput.value = lrSearchQuery;
+        }
         let timer = null;
         searchInput.addEventListener('input', (e) => {
             clearTimeout(timer);

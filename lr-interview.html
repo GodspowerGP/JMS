@@ -183,32 +183,22 @@
         }
 
         .lr-int-footer-card {
-            display: flex;
-            align-items: flex-start;
-            gap: 30px;
-            background: #ffffff;
-            border: 1px solid #e8edf5;
-            border-radius: 20px;
-            padding: 34px 36px;
-            margin-top: 52px;
-            box-shadow: 0 8px 30px rgba(10, 37, 64, 0.05);
+            display: flow-root;
+            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+            border: 1px solid #e2e8f0;
+            border-top: 3px solid #0a2540;
+            border-radius: 8px;
+            padding: 36px 40px 28px;
+            margin-top: 56px;
+            box-shadow: 0 12px 32px rgba(10, 37, 64, 0.045);
             position: relative;
-            overflow: hidden;
-        }
-
-        .lr-int-footer-card::before {
-            content: '';
-            position: absolute;
-            left: 0;
-            top: 0;
-            bottom: 0;
-            width: 4px;
-            background: var(--accent-orange, #f97316);
         }
 
         .lr-int-footer-avatar {
-            width: 72px;
-            height: 72px;
+            float: left;
+            width: 68px;
+            height: 68px;
+            margin: 2px 24px 12px 0;
             border-radius: 50%;
             background: linear-gradient(135deg, #0a2540, #163a5f);
             color: #ffffff;
@@ -217,30 +207,126 @@
             justify-content: center;
             font-family: 'Montserrat', sans-serif;
             font-weight: 800;
-            font-size: 22px;
+            font-size: 21px;
             letter-spacing: 0.5px;
-            flex-shrink: 0;
             border: 2px solid rgba(249, 115, 22, 0.45);
-            box-shadow: 0 6px 18px rgba(10, 37, 64, 0.12);
+            box-shadow: 0 8px 20px rgba(10, 37, 64, 0.12);
             overflow: hidden;
         }
 
         .lr-int-footer-avatar.has-photo {
-            width: 160px;
-            height: 160px;
-            border: 4px solid #ffffff;
-            outline: 2px solid rgba(249, 115, 22, 0.45);
-            box-shadow: 0 10px 26px rgba(10, 37, 64, 0.15);
-            background: #f1f5f9;
+            width: 220px;
+            height: 268px;
+            margin: 4px 36px 16px 0;
+            border-radius: 10px;
+            padding: 5px;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            outline: none;
+            box-shadow: 0 14px 30px rgba(10, 37, 64, 0.10);
         }
 
         .lr-int-footer-avatar img {
             width: 100%;
             height: 100%;
-            border-radius: 50%;
+            border-radius: 6px;
             object-fit: cover;
             object-position: center top;
             display: block;
+        }
+
+        .lr-int-footer-header {
+            display: flow-root;
+        }
+
+        .lr-int-footer-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--accent-orange, #f97316);
+            margin-bottom: 8px;
+        }
+
+        .lr-int-footer-eyebrow::before {
+            content: '';
+            width: 24px;
+            height: 2px;
+            background: var(--accent-orange, #f97316);
+            border-radius: 2px;
+        }
+
+        .lr-int-footer-name {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: #0a2540;
+            margin: 0;
+            line-height: 1.2;
+        }
+
+        .lr-int-footer-divider {
+            width: 44px;
+            height: 2px;
+            border-radius: 2px;
+            background: linear-gradient(90deg, var(--accent-orange, #f97316), var(--accent-gold, #fbbf24));
+            margin: 14px 0 16px;
+        }
+
+        .lr-int-footer-bio {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.965rem;
+            line-height: 1.85;
+            color: #334155;
+            margin: 0;
+        }
+
+        .lr-int-footer-bar {
+            clear: both;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            border-top: 1px solid #e2e8f0;
+            margin-top: 24px;
+            padding-top: 16px;
+        }
+
+        .lr-int-footer-colophon {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 500;
+            color: #64748b;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .lr-int-footer-colophon i {
+            color: var(--accent-orange, #f97316);
+            font-size: 0.78rem;
+        }
+
+        .lr-int-more-link {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #0a2540;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: color 0.2s ease;
+        }
+
+        .lr-int-more-link:hover {
+            color: var(--accent-orange, #f97316);
         }
 
         .lr-int-footer-section {
@@ -251,15 +337,32 @@
 
         @media (max-width: 576px) {
             .lr-int-footer-card {
-                flex-direction: column;
-                align-items: center;
-                text-align: center;
-                padding: 26px 22px;
-                gap: 18px;
+                padding: 28px 22px 22px;
+            }
+            .lr-int-footer-avatar {
+                float: none;
+                margin: 0 auto 18px;
             }
             .lr-int-footer-avatar.has-photo {
-                width: 136px;
-                height: 136px;
+                width: 196px;
+                height: 238px;
+                margin: 0 auto 20px;
+            }
+            .lr-int-footer-header {
+                text-align: center;
+            }
+            .lr-int-footer-eyebrow {
+                justify-content: center;
+            }
+            .lr-int-footer-divider {
+                margin: 14px auto 16px;
+            }
+            .lr-int-footer-bio {
+                text-align: left;
+            }
+            .lr-int-footer-bar {
+                justify-content: center;
+                text-align: center;
             }
         }
     </style>
@@ -440,14 +543,20 @@
                         <!-- Full Q&A Transcript -->
                         <div id="lr-int-transcript" class="lr-int-transcript"></div>
 
-                        <!-- Bottom Interviewee Attribution Card -->
+                        <!-- Bottom Interviewee Colophon -->
                         <div id="lr-int-footer-card" class="lr-int-footer-card d-none">
                             <div class="lr-int-footer-avatar" id="lr-int-footer-avatar">I</div>
-                            <div style="flex:1; min-width:0;">
-                                <span style="display:inline-block; font-family:'Inter', sans-serif; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1.2px; color:var(--accent-orange,#f97316); background:rgba(249,115,22,0.09); padding:4px 12px; border-radius:20px; margin-bottom:10px;">About the Interviewee</span>
-                                <h4 id="lr-int-footer-name" class="lr-int-serif" style="font-size:1.32rem; font-weight:800; color:#0a2540; margin-bottom:0;"></h4>
-                                <div style="height:1px; background:#f1f5f9; margin:12px 0 14px;"></div>
-                                <p id="lr-int-footer-bio" style="font-family:'Inter', sans-serif; font-size:0.96rem; line-height:1.85; color:#475569; margin:0;"></p>
+                            <div style="min-width:0;">
+                                <div class="lr-int-footer-header">
+                                    <span class="lr-int-footer-eyebrow">About the Interviewee</span>
+                                    <h4 id="lr-int-footer-name" class="lr-int-footer-name"></h4>
+                                    <div class="lr-int-footer-divider"></div>
+                                </div>
+                                <p id="lr-int-footer-bio" class="lr-int-footer-bio"></p>
+                            </div>
+                            <div class="lr-int-footer-bar">
+                                <span class="lr-int-footer-colophon"><i class="fas fa-feather-alt"></i> Jewel Literary Magazine Conversation</span>
+                                <a href="lr-interviews.html" id="lr-int-more-link" class="lr-int-more-link">Explore All Interviews <i class="fas fa-arrow-right"></i></a>
                             </div>
                         </div>
 
